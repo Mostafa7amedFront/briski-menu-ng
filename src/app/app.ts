@@ -1,14 +1,11 @@
-
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { BottomNav } from './ui/bottom-nav';
-import { Intro } from './ui/intro';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, BottomNav, Intro],
+  imports: [RouterOutlet, BottomNav],
   template: `
-    <app-intro />
     <div class="app">
       <router-outlet />
     </div>
