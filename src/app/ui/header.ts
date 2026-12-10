@@ -1,9 +1,11 @@
 
+
 import { Component, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Cart } from '../core/cart';
 import { RESTAURANT } from '../core/menu';
 import { n } from '../core/format';
+
 
 @Component({
   selector: 'app-header',
@@ -14,7 +16,7 @@ import { n } from '../core/format';
         @if (back()) {
           <button type="button" class="hd-back" (click)="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M9 6l6 6-6 6"/></svg> رجوع</button>
         } @else {
-          <img class="hd-logo" src="img/logo.jpg" alt="بريسكي" />
+          <img class="hd-logo" src="img/logo.jpg" alt="بريسكي" style="height:54px;width:150px;object-fit:contain" />
         }
         @if (title()) {
           <h1 class="hd-title">{{ title() }}</h1>
@@ -34,31 +36,3 @@ import { n } from '../core/format';
           <span>{{ res.hours }}</span>
         </div>
         @if (searchable()) {
-          <label class="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-            <input [value]="q()" (input)="onInput($event)" placeholder="دور على ساندوتش أو وجبة..." />
-          </label>
-        }
-      }
-    </header>
-  `,
-})
-export class Header {
-  readonly cart = inject(Cart);
-  private readonly router = inject(Router);
-  readonly title = input('');
-  readonly back = input('');
-  readonly searchable = input(false);
-  readonly q = input('');
-  readonly qChange = output<string>();
-  readonly res = RESTAURANT;
-  num = n;
-
-  onInput(e: Event) {
-    this.qChange.emit((e.target as HTMLInputElement).value);
-  }
-
-  goBack() {
-    this.router.navigateByUrl(this.back() || '/');
-  }
-}
