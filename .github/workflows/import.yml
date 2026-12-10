@@ -14,7 +14,8 @@ jobs:
       - name: Unpack newest zip
         run: |
           set -e
-          Z=$(ls -t *.zip | head -1)
+          Z=$(ls -t *-ship.zip 2>/dev/null | head -1)
+          if [ -z "$Z" ]; then Z=$(ls -t *.zip | head -1); fi
           echo "using $Z"
           rm -rf /tmp/o && mkdir -p /tmp/o
           unzip -q "$Z" -d /tmp/o
@@ -22,7 +23,7 @@ jobs:
           git config user.name briski-bot
           git checkout --orphan snap
           git rm -rf . >/dev/null 2>&1 || true
-          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          git clean -fdx >/dev/null 2>&1 || true
           cp -r /tmp/o/. .
           rm -f ./*.zip
           git add -A
