@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>بريسكي | المنيو</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#630716" />
+    <meta
+      name="description"
+      content="منيو بريسكي - ساندوتشات مشوية ووجبات جريل. اطلب أونلاين والتوصيل لكل تلا."
+    />
+    <link rel="icon" type="image/png" href="img/app-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <script>
+      /* الدور بيتحدد قبل ما التطبيق يحمّل: عنوان ومانيفست وخلفية كل دور لوحده */
+      (function () {
+        var p = location.pathname;
+        var role =
+          p.indexOf('/cashier') === 0
+            ? 'cashier'
+            : p.indexOf('/courier') === 0
+              ? 'courier'
+              : p.indexOf('/admin') === 0
+                ? 'admin'
+                : 'site';
+        var html = document.documentElement;
+        html.setAttribute('data-role', role);
+        html.style.background = role === 'site' ? '#fbf4e8' : '#fdf7ee';
+        var m = document.querySelector('link[rel="manifest"]');
+        var a = document.querySelector('link[rel="apple-touch-icon"]');
+        var t = document.querySelector('title');
+        if (role === 'cashier') {
+          if (m) m.setAttribute('href', 'manifest-cashier.webmanifest');
+          if (t) t.textContent = 'بريسكي كاشير';
+        } else if (role === 'courier') {
+          if (m) m.setAttribute('href', 'manifest-courier.webmanifest');
+          if (t) t.textContent = 'بريسكي دليفري';
+        } else if (role === 'admin') {
+          if (m) m.setAttribute('href', 'manifest-admin.webmanifest');
+          if (a) a.setAttribute('href', 'img/admin-192.png');
+          if (t) t.textContent = 'بريسكي إدارة';
+        }
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="بريسكي" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

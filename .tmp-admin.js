@@ -1,0 +1,3 @@
+const sql = "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where email = 'admin@briski.eg';\ninsert into public.admins (user_id, email) select id, email from auth.users where email = 'admin@briski.eg' on conflict (user_id) do nothing;\nselect (select count(*) from public.admins) as admins, (select count(*) from public.products) as products, (select count(*) from public.categories) as cats;";
+window.monaco.editor.getModels()[0].setValue(sql);
+return 'set';
