@@ -1,0 +1,32 @@
+name: import
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack newest zip
+        run: |
+          set -e
+          Z=$(ls -t *-ship.zip 2>/dev/null | head -1)
+          if [ -z "$Z" ]; then Z=$(ls -t *.zip | head -1); fi
+          echo "using $Z"
+          rm -rf /tmp/o && mkdir -p /tmp/o
+          unzip -q "$Z" -d /tmp/o
+          git config user.email briski-bot@users.noreply.github.com
+          git config user.name briski-bot
+          git checkout --orphan snap
+          git rm -rf . >/dev/null 2>&1 || true
+          git clean -fdx >/dev/null 2>&1 || true
+          cp -r /tmp/o/. .
+          rm -f ./*.zip
+          git add -A
+          git commit -m "Import BRISKI source snapshot"
+          git branch -f main HEAD
+          git push -f origin main
