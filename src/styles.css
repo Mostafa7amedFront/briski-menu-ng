@@ -15216,3 +15216,24 @@ app-money {
 .sh-bill-row.grand .mv {
   font-size: 1em;
 }
+
+/* ---------- صف الأزرار (خريطة/اتصال/واتساب) فوق كارت الأصناف ---------- */
+.sh-contact.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sh-map-open.cell {
+  height: 48px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 900;
+  gap: 6px;
+  padding: 0 6px;
+  box-shadow: none;
+}
+
+.sh-map-open.cell svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
