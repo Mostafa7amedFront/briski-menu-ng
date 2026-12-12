@@ -291,7 +291,13 @@ export class AdminPoster {
     g.fillStyle = '#fdf8ee';
     g.fillRect(cx - r, cy - r, r * 2, r * 2);
     if (this.photoImg) {
-      g.drawImage(this.photoImg, cx - r, cy - r, r * 2, r * 2);
+      // قص مربع من نص الصورة (cover) عشان متتمطش
+      const im = this.photoImg;
+      const side = Math.min(im.width, im.height);
+      const sx = (im.width - side) / 2;
+      // لو الصورة طويلة بناخد المربع من فوق شوية عشان الوش ميتقصش
+      const sy = (im.height - side) * 0.28;
+      g.drawImage(im, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
     } else {
       g.fillStyle = WINE;
       g.beginPath();

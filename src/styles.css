@@ -14520,26 +14520,79 @@ section.ds-card > .ds-card-h {
 
 /* ===== كارت العرض في المنيو: كارت واحد، والزرار جواه ===== */
 .ocard {
-  background: #fbf4e8; border: 1px solid #efe0c8; border-radius: 16px;
+  background: #fbf4e8; border: 1px solid #efe0c8; border-radius: 20px;
   box-shadow: 0 2px 10px #0000000f;
-  padding: 16px 16px 14px; text-align: start;
+  padding: 26px 20px 24px; text-align: start;
 }
-.ocard-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.ocard-mark { height: 18px; width: auto; flex: none; opacity: .92; }
+.ocard-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ocard-mark { height: 20px; width: auto; flex: none; opacity: .92; }
 .ocard-hero {
   margin: 0; color: var(--m, #630716);
-  font-size: clamp(20px, 6.2vw, 27px); font-weight: 900; line-height: 1.2; text-align: start;
+  font-size: clamp(21px, 6.4vw, 28px); font-weight: 900; line-height: 1.35; text-align: start;
 }
-.ocard-warm { margin: 5px 0 0; color: #8a6a44; font-size: 13px; font-weight: 700; line-height: 1.6; text-align: start; }
-.ocard-items { margin: 6px 0 0; color: #6b4a2a; font-size: 12.5px; line-height: 1.7; text-align: start; }
+.ocard-warm { margin: 14px 0 0; color: #8a6a44; font-size: 13.5px; font-weight: 700; line-height: 1.85; text-align: start; }
+.ocard-items { margin: 14px 0 0; color: #6b4a2a; font-size: 13px; line-height: 1.95; text-align: start; }
 .ocard-buy {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin-top: 12px; padding-top: 12px; border-top: 2px solid #e8d3a8;
+  margin-top: 24px; padding-top: 22px; border-top: 2px solid #e8d3a8;
 }
 .ocard-price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .ocard-price b { color: var(--m, #630716); font-size: clamp(28px, 9vw, 36px); font-weight: 900; line-height: 1; }
 .ocard-cur { color: #c9a227; font-size: 13px; font-weight: 900; }
 .ocard-old { color: #a4917c; font-size: 12px; font-weight: 700; }
+
+/* ===== صفحة العروض بلغة شيت «عروض بريسكي» ===== */
+.osheet {
+  position: relative; overflow: hidden;
+  border-radius: 20px; padding: 26px 18px 22px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 30px),
+    radial-gradient(circle at 50% 30%, #5a0816 0%, #3d040d 72%, #330309 100%);
+  box-shadow: 0 10px 28px rgba(42, 26, 20, 0.18);
+  text-align: start;
+}
+.osheet-logo { display: block; margin: 0 auto; height: 26px; width: auto; }
+.osheet-title {
+  margin: 14px 0 0; text-align: center; color: #e8c469;
+  font-size: 26px; font-weight: 900; line-height: 1.3;
+}
+.osheet-sub {
+  margin: 8px 0 0; text-align: center; color: #d9b98a;
+  font-size: 12.5px; font-weight: 700; line-height: 1.6;
+}
+.osheet-rows { margin-top: 20px; }
+.orow {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: 100%; padding: 22px 2px; border: 0; background: transparent;
+  border-top: 1px solid rgba(201, 162, 39, 0.55);
+  font: inherit; color: inherit; text-align: start; cursor: pointer;
+  transition: background 0.15s ease;
+}
+.orow:last-child { border-bottom: 1px solid rgba(201, 162, 39, 0.55); }
+.orow:active { background: rgba(255, 255, 255, 0.05); }
+.orow-main { min-width: 0; flex: 1 1 auto; }
+.orow-name {
+  display: block; color: #fff;
+  font-size: clamp(19px, 5.6vw, 23px); font-weight: 900; line-height: 1.4;
+}
+.orow-items {
+  display: block; margin-top: 8px; color: #d9b98a;
+  font-size: 12.5px; font-weight: 700; line-height: 1.85;
+}
+.orow-price { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.orow-now { display: flex; align-items: baseline; gap: 5px; }
+.orow-now b { color: #e8c469; font-size: clamp(26px, 7.6vw, 32px); font-weight: 900; line-height: 1; }
+.orow-cur { color: #e8c469; font-size: 13px; font-weight: 900; }
+.orow-old { color: rgba(217, 185, 138, 0.85); font-size: 11.5px; font-weight: 700; }
+.osheet-foot { margin: 18px 0 0; text-align: center; color: #d9b98a; font-size: 12px; font-weight: 700; }
+@media (min-width: 760px) {
+  .osheet { max-width: 580px; margin: 0 auto; padding: 34px 30px 28px; }
+  .osheet-title { font-size: 32px; }
+  .orow { padding: 26px 2px; }
+  .orow-name { font-size: 25px; }
+  .orow-items { font-size: 13.5px; }
+}
 
 /* ===== صف أزرار كارت العميل: مفيش قص ولا تراكب عند 390 ===== */
 .cc .cc-foot {
@@ -14670,7 +14723,7 @@ section.ds-card > .ds-card-h {
   font: 900 22px/1 'Cairo', system-ui, sans-serif; flex: none;
   border: 2px solid #e8c469; overflow: visible;
 }
-.cdc-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cdc-av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 28%; }
 .cdc-cam {
   position: absolute; inset-inline-end: -4px; bottom: -4px; width: 22px; height: 22px;
   border-radius: 50%; background: #f2a71b; color: #4a0510; display: grid; place-items: center;
