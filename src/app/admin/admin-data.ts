@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { supabase } from '../core/supabase';
+import { bounceToLogin, hasStoredSession, isAuthDead, stillSignedIn } from '../core/session';
 
 /**
  * طبقة البيانات الوحيدة للوحة التحكم.
@@ -91,6 +92,78 @@ export class AdminData {
   readonly items = signal<AdminProduct[]>([]);
   readonly orders = signal<AdminOrder[]>([]);
   readonly loading = signal(false);
+
+  // ===== ترقيم الصفحات من السيرفر: الطلبات بتتجاب صفحة صفحة مع العدد الكلي =====
+  readonly ordersPage = signal<AdminOrder[]>([]);
+  readonly ordersTotal = signal(0);
+  readonly ordersCounts = signal<Record<string, number>>({});
+  readonly ordersTiles = signal<{ all: number; paid: number; wait: number }>({ all: 0, paid: 0, wait: 0 });
+  private ordersSeq = 0;
+
+  private ordersHead(q: string) {
+    const sb: any = supabase;
+    let b: any = sb.from('orders').select('id', { count: 'exact', head: true });
+    const term = (q || '').trim();
+    if (term) {
+      const digits = term.replace(/\D/g, '');
+      const ors = [`customer_name.ilike.%${term}%`, `phone.ilike.%${term}%`];
+      if (digits) ors.push(`order_no.eq.${digits}`);
+      b = b.or(ors.join(','));
+    }
+    return b;
+  }
+
+  async loadOrders(opts: { page: number; size: number; statuses?: string[]; q?: string }) {
+    const seq = ++this.ordersSeq;
+    const size = Math.max(1, opts.size || 20);
+    const page = Math.max(1, opts.page || 1);
+    const from = (page - 1) * size;
+    const term = (opts.q || '').trim();
+    const sb: any = supabase;
+    let b: any = sb.from('orders').select('*', { count: 'exact' });
+    if (opts.statuses && opts.statuses.length === 1) b = b.eq('status', opts.statuses[0]);
+    else if (opts.statuses && opts.statuses.length > 1) b = b.in('status', opts.statuses);
+    if (term) {
+      const digits = term.replace(/\D/g, '');
+      const ors = [`customer_name.ilike.%${term}%`, `phone.ilike.%${term}%`];
+      if (digits) ors.push(`order_no.eq.${digits}`);
+      b = b.or(ors.join(','));
+    }
+    const { data, count, error } = await b.order('created_at', { ascending: false }).range(from, from + size - 1);
+    if (seq !== this.ordersSeq) return;
+    if (error) {
+      this.ordersPage.set([]);
+      this.ordersTotal.set(0);
+      this.error.set(error.message);
+      return;
+    }
+    this.ordersPage.set((data || []) as AdminOrder[]);
+    this.ordersTotal.set(count || 0);
+  }
+
+  async loadOrderCounts(q: string) {
+    const mk = (statuses?: string[]) => {
+      let b: any = this.ordersHead(q);
+      if (statuses && statuses.length === 1) b = b.eq('status', statuses[0]);
+      else if (statuses && statuses.length > 1) b = b.in('status', statuses);
+      return b.then((r: any) => r.count || 0);
+    };
+    const [all, neu, prep, way, done, cancel] = await Promise.all([
+      mk(),
+      mk(['new']),
+      mk(['preparing', 'confirmed']),
+      mk(['on_the_way']),
+      mk(['done']),
+      mk(['canceled']),
+    ]);
+    this.ordersCounts.set({ all, new: neu, preparing: prep, on_the_way: way, done, canceled: cancel });
+    const [tAll, tPaid, tWait] = await Promise.all([
+      this.ordersHead('').then((r: any) => r.count || 0),
+      this.ordersHead('').or('status.eq.done,receipt_url.not.is.null').then((r: any) => r.count || 0),
+      this.ordersHead('').eq('status', 'new').then((r: any) => r.count || 0),
+    ]);
+    this.ordersTiles.set({ all: tAll, paid: tPaid, wait: tWait });
+  }
   readonly error = signal('');
 
   private started = false;
@@ -136,14 +209,37 @@ export class AdminData {
           supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
           supabase.from('offers').select('*').order('sort_order'),
         ]);
-        if (c.error || p.error) throw new Error(c.error?.message || p.error?.message);
+        if ([c, p, o, of].some((r) => isAuthDead(r.error))) {
+          // بنجرّب نجدّد الجلسة قبل ما نطرد: ريفريش فاشل مؤقت مش تسجيل خروج
+          const alive = await stillSignedIn(supabase);
+          if (alive) {
+            const [c2, p2, o2, of2] = await Promise.all([
+              supabase.from('categories').select('*').order('sort_order'),
+              supabase.from('products').select('*').order('sort_order'),
+              supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
+              supabase.from('offers').select('*').order('sort_order'),
+            ]);
+            this.cats.set((c2.data ?? []) as AdminCategory[]);
+            this.items.set((p2.data ?? []) as AdminProduct[]);
+            this.orders.set((o2.data ?? []) as AdminOrder[]);
+            this.offers.set((of2.data ?? []) as AdminOffer[]);
+            if (![c2, p2, o2, of2].some((r) => isAuthDead(r.error))) return;
+          }
+          if (!hasStoredSession()) return; // الجارد بيتعامل معاها
+          this.error.set('الجلسة خلصت. سجّل دخول تاني.');
+          bounceToLogin('/admin/login');
+          return;
+        }
+        if (c.error || p.error) throw new Error('load');
+        if (o.error) this.error.set('مشكلة في تحميل الطلبات. جرّب تحديث الصفحة.');
         this.cats.set((c.data ?? []) as AdminCategory[]);
         this.offers.set((of.error ? [] : of.data ?? []) as AdminOffer[]);
         this.items.set((p.data ?? []) as AdminProduct[]);
         this.orders.set((o.error ? [] : o.data ?? []) as AdminOrder[]);
       }
     } catch (e: any) {
-      this.error.set(e?.message ?? 'مشكلة في تحميل البيانات');
+      if (e && (e as Error).message && (e as Error).message !== 'load') console.warn('[briski]', e);
+      this.error.set('مشكلة في تحميل البيانات. جرّب تحديث الصفحة.');
     } finally {
       this.loading.set(false);
     }
@@ -180,7 +276,7 @@ export class AdminData {
       is_active: true,
       sort_order: this.offers().length,
     });
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -188,7 +284,7 @@ export class AdminData {
   async updateOffer(id: string, patch: Partial<AdminOffer>): Promise<string | null> {
     if (!supabase) return 'محتاج اتصال';
     const { error } = await supabase.from('offers').update(patch).eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -196,7 +292,7 @@ export class AdminData {
   async deleteOffer(id: string): Promise<string | null> {
     if (!supabase) return 'محتاج اتصال';
     const { error } = await supabase.from('offers').delete().eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -210,7 +306,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('products').insert(p);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -223,7 +319,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('products').update(patch).eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -236,7 +332,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -250,7 +346,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('categories').insert({ name, cover_url: cover_url ?? null });
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -263,7 +359,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('categories').update(patch).eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -278,7 +374,7 @@ export class AdminData {
       return null;
     }
     const { error } = await supabase.from('categories').delete().eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }
@@ -296,16 +392,22 @@ export class AdminData {
   }
 
   // ------------------------------------------------------------------ طلبات
-  /** إسناد الطلب لكوريير + وقت الإسناد. */
+  /** إسناد الطلب لدليفري + وقت الإسناد. */
   async assignCourier(id: string, courierId: string): Promise<string | null> {
     if (!supabase) return 'الطلبات بتحتاج السيرفر';
     const { error } = await supabase
       .from('orders')
       .update({ courier_id: courierId, assigned_at: new Date().toISOString() })
       .eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
+  }
+
+  /** رسالة عربية للمستخدم، والتفاصيل التقنية في الكونسول بس */
+  private human(e: { message?: string } | null): string {
+    if (e?.message) console.warn('[briski]', e.message);
+    return 'حصلت مشكلة، جرّب تاني.';
   }
 
   async setOrderStatus(id: string, status: AdminOrder['status'], reason?: string): Promise<string | null> {
@@ -313,7 +415,7 @@ export class AdminData {
     const patch: Record<string, unknown> = { status };
     patch['reject_reason'] = status === 'canceled' ? (reason || null) : null;
     const { error } = await supabase.from('orders').update(patch).eq('id', id);
-    if (error) return error.message;
+    if (error) return this.human(error);
     await this.reload();
     return null;
   }

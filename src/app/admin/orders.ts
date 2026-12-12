@@ -34,11 +34,11 @@ import { Toast } from '../core/toast';
       <div class="lst-tools">
         <div class="lst-search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="17" height="17"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
-          <input [value]="q()" (input)="q.set(val($event))" placeholder="ابحث برقم الطلب أو اسم العميل أو الموبايل" />
+          <input [value]="q()" (input)="onSearch(val($event))" placeholder="ابحث برقم الطلب أو اسم العميل أو الموبايل" />
         </div>
         <div class="lst-pills">
           @for (f of filters(); track f.id) {
-            <button type="button" class="lst-pill" [class.on]="tab() === f.id" (click)="tab.set(f.id)">
+            <button type="button" class="lst-pill" [class.on]="tab() === f.id" (click)="setTab(f.id)">
               {{ f.t }} <i>{{ f.c }}</i>
             </button>
           }
@@ -48,7 +48,7 @@ import { Toast } from '../core/toast';
       <div class="lst-list">
         @if (!rows().length) {
           <div class="lst-empty">
-            @if (!data.orders().length) {
+            @if (!data.ordersTiles().all) {
               <b>مفيش طلبات لسه</b>
               أول ما عميل يعمل طلب من الموقع، هيظهر هنا في نفس اللحظة مع اسمه ورقمه
               وأصنافه والمبلغ، وطريقة الدفع، وصورة إيصال التحويل.
@@ -80,6 +80,22 @@ import { Toast } from '../core/toast';
           </article>
         }
       </div>
+
+      @if (data.ordersTotal() > 0) {
+        <div class="pg">
+          <span class="pg-info">صفحة {{ num(page()) }} من {{ num(pages()) }} · {{ num(data.ordersTotal()) }} طلب</span>
+          <div class="pg-btns">
+            <button type="button" class="pg-btn" [disabled]="page() <= 1" (click)="go(page() - 1)">السابق</button>
+            <button type="button" class="pg-btn" [disabled]="page() >= pages()" (click)="go(page() + 1)">التالي</button>
+          </div>
+          <label class="pg-size">
+            <span>في الصفحة</span>
+            <select [value]="size()" (change)="setSize(val($event))">
+              @for (s of sizes; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </label>
+        </div>
+      }
     </div>
 
     @if (openReceipt()) {
@@ -115,6 +131,11 @@ export class AdminOrders {
   readonly open = signal<string | null>(null);
   readonly tab = signal<string>('all');
   readonly q = signal('');
+  readonly page = signal(1);
+  readonly size = signal(20);
+  readonly sizes = [10, 15, 20, 50, 100];
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.data.ordersTotal() / this.size())));
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
   readonly openReceipt = signal<AdminOrder | null>(null);
   readonly receiptSrc = signal<string | null>(null);
 
@@ -137,36 +158,78 @@ export class AdminOrders {
   ];
 
   readonly filters = computed(() => {
-    const all = this.data.orders();
-    return this.tabs.map((t) => ({ id: t.id, t: t.t, c: all.filter((o) => t.test(o)).length }));
+    const c = this.data.ordersCounts();
+    return this.tabs.map((t) => ({ id: t.id, t: t.t, c: c[t.id] ?? 0 }));
   });
 
   readonly stats = computed(() => {
-    const all = this.data.orders();
-    const paid = all.filter((o) => o.status === 'done' || !!o.receipt_url).length;
-    const waiting = all.filter((o) => o.status === 'new').length;
+    const t = this.data.ordersTiles();
     return [
-      { k: 'all', icon: 'orders', tone: 'rose', v: n(all.length), l: 'كل الطلبات' },
-      { k: 'paid', icon: 'cash', tone: 'mint', v: n(paid), l: 'مدفوعة أو مسلّمة' },
-      { k: 'wait', icon: 'awaiting', tone: 'sand', v: n(waiting), l: 'قيد الانتظار' },
+      { k: 'all', icon: 'orders', tone: 'rose', v: n(t.all), l: 'كل الطلبات' },
+      { k: 'paid', icon: 'cash', tone: 'mint', v: n(t.paid), l: 'مدفوعة أو مسلّمة' },
+      { k: 'wait', icon: 'awaiting', tone: 'sand', v: n(t.wait), l: 'قيد الانتظار' },
     ];
   });
 
-  readonly rows = computed(() => {
-    const term = this.q().trim().toLowerCase();
-    const digits = term.replace(/\D/g, '');
-    const tab = this.tabs.find((t) => t.id === this.tab()) ?? this.tabs[0];
-    return this.data.orders().filter((o) => {
-      if (!tab.test(o)) return false;
-      if (!term) return true;
-      const hay = `${o.order_no} ${o.customer_name} ${o.phone}`.toLowerCase();
-      if (hay.includes(term)) return true;
-      return !!digits && (o.phone || '').replace(/\D/g, '').includes(digits);
-    });
-  });
+  readonly rows = computed(() => this.data.ordersPage());
 
   constructor() {
     void this.data.ensure();
+    void this.reload();
+  }
+
+  /** الحالة اللي بيبعتها الفلتر للسيرفر: تبويب «بيتجهز» = مؤكد + بيتجهز */
+  private tabStatuses(): string[] | undefined {
+    switch (this.tab()) {
+      case 'new':
+        return ['new'];
+      case 'preparing':
+        return ['preparing', 'confirmed'];
+      case 'on_the_way':
+        return ['on_the_way'];
+      case 'done':
+        return ['done'];
+      case 'canceled':
+        return ['canceled'];
+      default:
+        return undefined;
+    }
+  }
+
+  async reload() {
+    await this.data.loadOrders({ page: this.page(), size: this.size(), statuses: this.tabStatuses(), q: this.q() });
+    void this.data.loadOrderCounts(this.q());
+  }
+
+  setTab(id: string) {
+    if (this.tab() === id) return;
+    this.tab.set(id);
+    this.page.set(1);
+    void this.reload();
+  }
+
+  go(p: number) {
+    const next = Math.min(Math.max(1, p), this.pages());
+    if (next === this.page()) return;
+    this.page.set(next);
+    void this.reload();
+  }
+
+  setSize(v: string) {
+    const s = Number(v) || 20;
+    if (s === this.size()) return;
+    this.size.set(s);
+    this.page.set(1);
+    void this.reload();
+  }
+
+  onSearch(v: string) {
+    this.q.set(v);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.page.set(1);
+      void this.reload();
+    }, 350);
   }
 
   val(e: Event) {
