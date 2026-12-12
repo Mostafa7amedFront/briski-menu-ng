@@ -14372,3 +14372,7 @@ section.ds-card > .ds-card-h {
 /* ===== نفس شكل كارت العملاء بالظبط لكروت الدليفري ===== */
 .cc.row-cc { display: block !important; min-height: 0 !important; }
 .cc-more { display: flex !important; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+
+/* ===== الكارت عمودي: صف الأزرار ينزل لتحت الكارت مهما طال ===== */
+.cc { display: flex !important; flex-direction: column !important; }
+.cc .cc-foot { margin-top: auto !important; }
