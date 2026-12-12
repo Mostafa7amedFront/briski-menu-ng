@@ -139,7 +139,14 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
             <div class="ds-card" style="padding:14px">
               <b style="display:block;margin-bottom:6px">الطلب متسلّم — مقفول</b>
               <p class="adm-muted" style="margin-bottom:6px">
-                {{ o.courier_id ? 'وصّله: ' + (courierName(o.courier_id) || 'كوري') : 'من غير دليفري' }}
+                @if (o.courier_id) {
+                  وصّله: <b>{{ courierName(o.courier_id) }}</b>
+                  @if (courierPhone(o.courier_id)) {
+                    <span dir="ltr" style="margin-inline-start:6px">{{ courierPhone(o.courier_id) }}</span>
+                  }
+                } @else {
+                  من غير دليفري
+                }
               </p>
               @if (o.confirmed_by) {
                 <p class="adm-muted" style="margin-bottom:6px">الكاشير: {{ cashierName(o.confirmed_by) }}</p>
@@ -150,7 +157,11 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
           <div class="ds-card" style="padding:14px">
             <b style="display:block;margin-bottom:10px">الدليفري</b>
             @if (o.courier_id) {
-              <p class="adm-muted" style="margin-bottom:8px">مسند لـ {{ courierName(o.courier_id) }}</p>
+              <p class="adm-muted" style="margin-bottom:8px">مسند لـ {{ courierName(o.courier_id) }}
+                @if (courierPhone(o.courier_id)) {
+                  <span dir="ltr" style="margin-inline-start:6px">{{ courierPhone(o.courier_id) }}</span>
+                }
+              </p>
             } @else {
               <p class="adm-muted" style="margin-bottom:8px">من غير دليفري — مش مسند لحد دلوقتي.</p>
             }
@@ -222,7 +233,7 @@ export class AdminOrderDetail {
   readonly statuses = STATUSES;
   readonly busy = signal(false);
   readonly rejectOpen = signal(false);
-  readonly couriers = signal<{ id: string; name: string }[]>([]);
+  readonly couriers = signal<{ id: string; name: string; phone?: string }[]>([]);
   readonly pick = signal('');
   readonly reason = signal('');
   readonly showReceipt = signal(false);
@@ -285,6 +296,10 @@ export class AdminOrderDetail {
     return this.couriers().find((c) => c.id === id)?.name || 'كورير';
   }
 
+  courierPhone(id: string): string {
+    return this.couriers().find((c) => c.id === id)?.phone || '';
+  }
+
   async assign(o: AdminOrder) {
     if (o.status === 'done') return;
     if (!this.data || !this.pick()) return;
@@ -297,9 +312,9 @@ export class AdminOrderDetail {
   private async loadCouriers() {
     const { data } = await (await import('../core/supabase')).supabase!
       .from('couriers')
-      .select('id,name')
+      .select('id,name,phone')
       .eq('is_active', true);
-    this.couriers.set((data ?? []) as { id: string; name: string }[]);
+    this.couriers.set((data ?? []) as { id: string; name: string; phone?: string }[]);
     const a = await (await import('../core/supabase')).supabase!.from('admins').select('user_id,email');
     this.admins.set(((a.data ?? []) as { user_id: string; email: string }[]));
   }

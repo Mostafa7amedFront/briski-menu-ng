@@ -14413,6 +14413,8 @@ section.ds-card > .ds-card-h {
   display: inline-block;
   word-break: keep-all;
 }
+.lst-main .ord-no { display: block; font-size: 13px; font-weight: 800; color: #8a6a2a; margin-bottom: 2px; }
+.lst-main .lst-name { display: block; }
 .nt-title { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
 /* ===== كارت الطلب في صفحة العميل: الحالة جنب الرقم ===== */
 .cust-ord-h { justify-content: flex-start !important; }
@@ -14796,7 +14798,9 @@ section.ds-card > .ds-card-h {
 .cc.stf .cc-top { align-items: center; gap: 10px; flex-wrap: nowrap; }
 .cc.stf .cc-id { flex: 1 1 auto; min-width: 0; }
 .cc.stf .cc-id b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cc.stf .cc-id em { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc.stf .cc-id em { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
+.cc.stf .cc-id { text-align: right; align-items: stretch; }
+.cc.stf .cc-id .cc-mail { font-size: 11px; opacity: .85; }
 .cc.stf .cc-state { margin-inline-start: 4px; }
 .stf-acts {
   display: flex; align-items: center; gap: 7px; flex-wrap: wrap;

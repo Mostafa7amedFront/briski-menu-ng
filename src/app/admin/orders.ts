@@ -64,7 +64,8 @@ import { supabase } from '../core/supabase';
             <div class="lst-row" [routerLink]="['/admin/orders', o.id]" role="link" tabindex="0">
               <span class="lst-av">{{ initial(o.customer_name) }}</span>
               <span class="lst-main">
-                <b>{{ o.customer_name }}</b>
+                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
+                <b class="lst-name">{{ o.customer_name }}</b>
                 <em dir="ltr">{{ o.phone }}</em>
                 <span class="lst-prod">{{ summary(o) }}</span>
                 <span class="lst-when">{{ arWhen(o.created_at) }}</span>
@@ -75,7 +76,6 @@ import { supabase } from '../core/supabase';
                 }
               </span>
               <span class="lst-side">
-                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
                 <span class="lst-total">{{ price(o.total) }}</span>
                 <span class="lst-chip" [attr.data-s]="o.status">{{ statusLabel(o.status) }}</span>
               </span>
