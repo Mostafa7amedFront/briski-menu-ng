@@ -15115,3 +15115,15 @@ section.ds-card > .ds-card-h {
 .sh-body > * {
   scroll-snap-align: start;
 }
+
+/* ---------- بودي الشيت: عمود واحد عادي، مفيش كارت فوق كارت ---------- */
+.sh-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sh-body > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
