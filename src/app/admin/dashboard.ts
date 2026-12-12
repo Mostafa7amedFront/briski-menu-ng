@@ -4,7 +4,7 @@ import { AdminData } from './admin-data';
 import { AdminConfig } from './admin-config';
 import { AdminAuth } from './admin-auth';
 import { Skeleton } from '../ui/skeleton';
-import { arWhen, egp, n } from '../core/format';
+import { arDate, arWhen, egp, n } from '../core/format';
 
 type Card = {
   key: string;
@@ -99,7 +99,7 @@ type Card = {
           <a class="x-recent" routerLink="/admin/orders">
             <div class="x-r-main">
               <b class="x-r-no" dir="ltr">#{{ o.order_no }}</b>
-              <span class="adm-muted">{{ o.customer_name }} · {{ arWhen(o.created_at) }}</span>
+              <span class="adm-muted">{{ o.customer_name }} · {{ arDate(o.created_at) }}</span>
             </div>
             <div class="x-recent-e">
               <span class="x-pill" [attr.data-s]="o.status">{{ status(o.status) }}</span>

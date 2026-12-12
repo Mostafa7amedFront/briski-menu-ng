@@ -22,6 +22,13 @@ export function pl(v: number, one: string, two: string, few: string, many: strin
 }
 
 /** تاريخ ووقت بالعربي المصري وبأرقام عربية: ١٠‏/١٢‏/٢٠٢٦ · ٩:٥٤ م */
+export function arDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+}
+
 export function arWhen(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
