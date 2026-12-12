@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AdminData, AdminOffer } from './admin-data';
 import { Toast } from '../core/toast';
@@ -8,7 +9,7 @@ type Row = { name: string; q: number };
 
 @Component({
   selector: 'app-admin-offers',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="adm-page">
       <div class="adm-head">
@@ -16,6 +17,7 @@ type Row = { name: string; q: number };
           <h1>العروض</h1>
           <p class="adm-sub">{{ num(data.offers().length) }} {{ pl(data.offers().length, 'عرض', 'عرضين', 'عروض', 'عرض') }} في اللوحة</p>
         </div>
+        <a class="adm-btn ghost" routerLink="/admin/offer-cards">تصميمات العروض</a>
         <button class="adm-btn primary" type="button" (click)="openNew()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>
           عرض جديد

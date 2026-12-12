@@ -17,6 +17,7 @@ import { AdminPoster } from './admin/customer-poster';
 import { AdminCustomer } from './admin/customer-detail';
 import { AdminMenuPrint } from './admin/menu-print';
 import { AdminCouponCards } from './admin/coupon-cards';
+import { AdminOfferCards } from './admin/offer-cards';
 import { AdminInstallPage } from './admin/admin-install';
 import { AdminMore } from './admin/more';
 import { AdminProfile } from './admin/admin-profile';
@@ -87,6 +88,7 @@ export const routes: Routes = [
       { path: 'reports', component: AdminReports },
       { path: 'menu-print', component: AdminMenuPrint },
       { path: 'coupon-cards', component: AdminCouponCards },
+      { path: 'offer-cards', component: AdminOfferCards },
       { path: 'install', component: AdminInstallPage },
     ],
   },
