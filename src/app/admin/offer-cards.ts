@@ -340,29 +340,32 @@ export class AdminOfferCards {
     g.font = `900 ${Math.round(h * 0.043)}px Cairo, system-ui, sans-serif`;
     g.fillText('جنيه', x + w / 2, y + h * 0.714);
 
-    // الشريط السفلي
+    // الشريط السفلي: مربع أبيض للـQR، وكلمة المسح واللينك في بلوك واحد في النص
     const footH = h * 0.215;
     const fy = y + h - footH;
     g.fillStyle = WINE;
     g.fillRect(x, fy, w, footH);
 
-    const qs = h * 0.093;
-    const qx = x + w * 0.05;
-    const qy = fy + (footH - qs) / 2;
+    const tile = h * 0.108;
+    const tx = x + w * 0.055;
+    const ty = fy + (footH - tile) / 2;
     g.fillStyle = WHITE;
-    this.rr(g, qx, qy, qs, qs, Math.max(4, qs * 0.08));
+    this.rr(g, tx, ty, tile, tile, Math.max(6, tile * 0.14));
     g.fill();
     const qr = this.imgs.get('__qr__');
-    if (qr) g.drawImage(qr, qx + qs * 0.07, qy + qs * 0.07, qs * 0.86, qs * 0.86);
+    if (qr) {
+      const pad = tile * 0.13;
+      g.drawImage(qr, tx + pad, ty + pad, tile - pad * 2, tile - pad * 2);
+    }
 
+    g.direction = 'rtl';
+    g.textAlign = 'center';
     g.fillStyle = WHITE;
     g.font = `900 ${Math.round(h * 0.024)}px Cairo, system-ui, sans-serif`;
-    g.fillText('امسح الكود', x + w / 2, fy + footH * 0.42);
-    g.fillText('واطلب', x + w / 2, fy + footH * 0.42 + h * 0.032);
-
-    g.font = `900 ${Math.round(h * 0.022)}px Cairo, system-ui, sans-serif`;
-    g.textAlign = 'right';
-    g.fillText('briski-eg.vercel.app', x + w * 0.955, fy + footH * 0.55);
+    g.fillText('امسح الكود واطلب', x + w * 0.55, fy + footH * 0.44);
+    g.fillStyle = '#e8d3a8';
+    g.font = `700 ${Math.round(h * 0.019)}px Cairo, system-ui, sans-serif`;
+    g.fillText('briski-eg.vercel.app', x + w * 0.55, fy + footH * 0.44 + h * 0.037);
   }
 
   private sheet(g: CanvasRenderingContext2D): void {
@@ -426,9 +429,11 @@ export class AdminOfferCards {
     const x1 = W * 0.057;
     const x2 = W * 0.943;
     const rows = Math.min(list.length, 3);
-    const top = H * 0.296;
-    const bottom = H * 0.87;
-    const rowH = rows ? (bottom - top) / rows : 0;
+    const bandTop = H * 0.296;
+    const bandBottom = H * 0.87;
+    const maxRowH = H * 0.185;
+    const rowH = rows ? Math.min((bandBottom - bandTop) / rows, maxRowH) : 0;
+    const top = bandTop + Math.max(0, (bandBottom - bandTop - rowH * rows) / 2);
 
     for (let i = 0; i < rows; i++) {
       const o = list[i];
@@ -459,7 +464,7 @@ export class AdminOfferCards {
       if (ln.length) g.fillText(ln[0], x2, ry + rowH * 0.4 + iSize * 1.7);
 
       // السعر شمال
-      const pSize = Math.round(rowH * 0.3);
+      const pSize = Math.round(Math.min(rowH * 0.3, H * 0.05));
       g.font = `900 ${pSize}px Cairo, system-ui, sans-serif`;
       g.fillStyle = '#e8c469';
       const price = String(Math.round(Number(o.price || 0)));
