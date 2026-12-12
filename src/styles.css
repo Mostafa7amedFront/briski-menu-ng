@@ -15328,3 +15328,21 @@ app-money {
   margin: 10px 0 4px;
   min-height: 50px;
 }
+
+/* أيقونات الاتصال/واتساب على سطر رقم الموبايل نفسه */
+.sh-cust-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sh-cust-phone .sh-ic-acts {
+  margin: 0;
+  gap: 5px;
+}
+
+.sh-cust-phone .sh-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
