@@ -14584,3 +14584,45 @@ section.ds-card > .ds-card-h {
   .cc .cc-foot .qa-row { justify-content: flex-start; }
   .cc .cc-foot .cc-poster { width: 100% !important; text-align: center; }
 }
+
+/* ===== كوبون «فلات دهبي»: النص العلوي زي ما هو والنص السفلي بلوك واحد ===== */
+.cd-sheet[data-design='flat'] .cd-flat-bottom {
+  position: absolute; inset-inline: 0; bottom: 0; height: 318px;
+  background: #4a0510; color: #f7efdf;
+  padding: 32px 34px 24px;
+}
+.cd-sheet[data-design='flat'] .cd-flat-perf {
+  position: absolute; inset-inline: 22px; top: 0; height: 0;
+  border-top: 2px dashed rgba(201,162,39,.75);
+}
+.cd-sheet[data-design='flat'] .cd-flat-perf::before,
+.cd-sheet[data-design='flat'] .cd-flat-perf::after {
+  content: ''; position: absolute; top: -11px; width: 20px; height: 20px;
+  border-radius: 50%; background: #f7efdf;
+}
+.cd-sheet[data-design='flat'] .cd-flat-perf::before { inset-inline-start: -30px; }
+.cd-sheet[data-design='flat'] .cd-flat-perf::after { inset-inline-end: -30px; }
+.cd-sheet[data-design='flat'] .cd-flat-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center;
+}
+.cd-sheet[data-design='flat'] .cd-flat-code {
+  background: #f7efdf; border: 2px dashed #c9a227; border-radius: 16px;
+  padding: 12px 18px 14px; text-align: center;
+}
+.cd-sheet[data-design='flat'] .cd-flat-code .cd-code-l { color: #8a6a44; font-size: 12px; letter-spacing: .4px; }
+.cd-sheet[data-design='flat'] .cd-flat-code .cd-code { color: #4a0510; font-size: 44px !important; line-height: 1.15; }
+.cd-sheet[data-design='flat'] .cd-flat-code .cd-dates { color: #6b5744; font-size: 13px; margin-top: 4px; }
+.cd-sheet[data-design='flat'] .cd-flat-qr { display: grid; justify-items: center; gap: 6px; }
+.cd-sheet[data-design='flat'] .cd-qr-tile {
+  display: grid; place-items: center; background: #fff; border-radius: 14px; padding: 7px;
+}
+.cd-sheet[data-design='flat'] .cd-qr-tile .cd-qr { width: 82px; height: 82px; border-radius: 6px; }
+.cd-sheet[data-design='flat'] .cd-flat-qr .cd-scan { color: #e8d3ad; font-size: 12px; font-weight: 800; text-align: center; line-height: 1.35; }
+.cd-sheet[data-design='flat'] .cd-flat-grid { margin-top: 6px; }
+.cd-sheet[data-design='flat'] .cd-flat-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(201,162,39,.35);
+  color: #e8d3ad; font-size: 12.5px; font-weight: 700;
+}
+.cd-sheet[data-design='flat'] .cd-site,
+.cd-sheet[data-design='flat'] .cd-foot { display: none !important; }

@@ -125,16 +125,24 @@ const SITE = 'briski-eg.vercel.app';
                 <b class="cd-disc-n">{{ valueText(current()!) }}</b>
               </div>
               <p class="cd-line cd-line-l">على كل الأوردرات<br />من الموقع والتطبيق</p>
-              <div class="cd-dash"></div>
-              <span class="cd-code-l">كود الخصم</span>
-              <b class="cd-code" [style.font-size.px]="codeSize()">{{ current()!.code }}</b>
-              <span class="cd-dates">{{ datesText() }}</span>
-              <div class="cd-qr-row">
-                <img class="cd-qr" src="img/qr-app.png" alt="QR" />
-                <span class="cd-scan">امسح الكود<br />واشتري من الموقع</span>
+              <div class="cd-flat-bottom">
+                <div class="cd-flat-perf" aria-hidden="true"></div>
+                <div class="cd-flat-grid">
+                  <div class="cd-flat-code">
+                    <span class="cd-code-l">كود الخصم</span>
+                    <b class="cd-code" [style.font-size.px]="codeSize()">{{ current()!.code }}</b>
+                    <span class="cd-dates">{{ datesText() }}</span>
+                  </div>
+                  <div class="cd-flat-qr">
+                    <span class="cd-qr-tile"><img class="cd-qr" src="img/qr-app.png" alt="QR" /></span>
+                    <span class="cd-scan">امسح الكود<br />واشتري من الموقع</span>
+                  </div>
+                </div>
+                <div class="cd-flat-foot">
+                  <span class="cd-site-in">{{ site }}</span>
+                  <span class="cd-foot-in">اكتب الكود في صفحة الأوردر</span>
+                </div>
               </div>
-              <span class="cd-site">{{ site }}</span>
-              <span class="cd-foot">اكتب الكود في صفحة الأوردر</span>
             }
 
             <!-- ===== 4) كارت كريمي على نبيتي بشريطة كود ===== -->
