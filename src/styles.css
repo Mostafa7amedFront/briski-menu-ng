@@ -15237,3 +15237,9 @@ app-money {
   height: 17px;
   flex: none;
 }
+
+/* ---------- مساحة تحت آخر كارت في قوائم الأدوار (فوق الشريط الثابت) ---------- */
+.drv,
+.cs2 {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
