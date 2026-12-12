@@ -14510,9 +14510,10 @@ section.ds-card > .ds-card-h {
 .oc-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .oc-acts .on { background: #630716; color: #fff; border-color: #630716; }
 .oc-pick { margin: 4px 0 10px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
-.oc-stage { display: flex; justify-content: center; padding: 6px 0 24px; }
+.oc-stage { display: block; padding: 6px 0 24px; }
 .oc-canvas {
-  width: 100%; max-width: 720px; height: auto; display: block;
+  display: block; width: 100%; max-width: 720px; min-width: 0; height: auto;
+  margin: 0 auto;
   border-radius: 8px; box-shadow: 0 12px 40px rgba(42, 26, 20, .2);
   background: #fbf4e8;
 }
