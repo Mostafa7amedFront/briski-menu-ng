@@ -11,8 +11,10 @@ import { Qty } from './qty';
   imports: [Qty],
   template: `
     <article class="ocard">
-      <span class="ocard-kicker">عرض بريسكي</span>
-      <h3 class="ocard-hero">{{ bundle().title }}</h3>
+      <div class="ocard-top">
+        <h3 class="ocard-hero">{{ bundle().title }}</h3>
+        <img class="ocard-mark" src="img/logo-wine.png" alt="بريسكي" />
+      </div>
       @if (bundle().desc) {
         <p class="ocard-warm">{{ bundle().desc }}</p>
       }

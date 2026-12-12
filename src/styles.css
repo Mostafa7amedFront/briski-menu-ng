@@ -14524,9 +14524,10 @@ section.ds-card > .ds-card-h {
   box-shadow: 0 2px 10px #0000000f;
   padding: 16px 16px 14px; text-align: start;
 }
-.ocard-kicker { display: block; color: #c9a227; font-size: 11px; font-weight: 800; letter-spacing: .2px; }
+.ocard-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ocard-mark { height: 18px; width: auto; flex: none; opacity: .92; }
 .ocard-hero {
-  margin: 4px 0 0; color: var(--m, #630716);
+  margin: 0; color: var(--m, #630716);
   font-size: clamp(20px, 6.2vw, 27px); font-weight: 900; line-height: 1.2; text-align: start;
 }
 .ocard-warm { margin: 5px 0 0; color: #8a6a44; font-size: 13px; font-weight: 700; line-height: 1.6; text-align: start; }

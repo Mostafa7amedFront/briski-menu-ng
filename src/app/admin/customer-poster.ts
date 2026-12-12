@@ -122,6 +122,7 @@ export class AdminPoster {
     }
     void this.prepare();
     void this.loadCount();
+    void this.loadPhotoFromRecord();
     // أول ما الكانفس يظهر أو الطلبات توصل، بنرسم
     effect(() => {
       this.cv();
@@ -207,6 +208,25 @@ export class AdminPoster {
     this.photoImg = src ? await this.loadImg(src) : null;
   }
 
+  /** صورة العميل بتيجي من سجله في الداتابيز، ولو مفيش نستخدم الكاش المحلي. */
+  private async loadPhotoFromRecord(): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { data } = await supabase
+        .from('customer_photos')
+        .select('url')
+        .eq('phone', this.last10())
+        .maybeSingle();
+      const url = (data as { url?: string } | null)?.url;
+      if (url && url !== this.photo()) {
+        this.photo.set(url);
+        await this.redraw();
+      }
+    } catch {
+      /* السجل مش موجود — نكمل بالكاش */
+    }
+  }
+
   private async redraw(): Promise<void> {
     await this.loadPhoto();
     this.draw();
@@ -252,11 +272,11 @@ export class AdminPoster {
     }
 
     // الصورة الدائرية يمين
-    const r = Math.round(H * 0.125);
-    const cx = Math.round(W * 0.937) - r;
-    const cy = Math.round(H * 0.28);
+    const r = Math.round(W * 0.146);
+    const cx = Math.round(W * 0.781);
+    const cy = Math.round(H * 0.2795);
     g.beginPath();
-    g.arc(cx, cy, r + 16, 0, Math.PI * 2);
+    g.arc(cx, cy, r + 10, 0, Math.PI * 2);
     g.strokeStyle = '#e6d3a8';
     g.lineWidth = 3;
     g.stroke();
@@ -293,7 +313,7 @@ export class AdminPoster {
 
     // الاسم الكبير — بيصغّر لوحده لو طويل، ومايتعداش حدود عمود النص
     const nameMaxW = Math.round(W * 0.47);
-    let size = 140;
+    let size = 106;
     g.fillStyle = WINE;
     while (size > 44) {
       g.font = `900 ${size}px Cairo, system-ui, sans-serif`;
@@ -301,7 +321,7 @@ export class AdminPoster {
       size -= 4;
     }
     g.font = `900 ${size}px Cairo, system-ui, sans-serif`;
-    g.fillText(name, L, y(0.337));
+    g.fillText(name, L, y(0.316));
 
     // «أكثر عميل طلب من الموقع»
     g.fillStyle = BROWN;
@@ -309,11 +329,8 @@ export class AdminPoster {
     g.fillText('أكثر عميل طلب من الموقع', L, y(0.453));
 
     // الخط الذهبي السميك
-    const grad = g.createLinearGradient(L, 0, R, 0);
-    grad.addColorStop(0, GOLD_SOFT);
-    grad.addColorStop(1, GOLD);
-    g.fillStyle = grad;
-    g.fillRect(L, y(0.492), R - L, Math.round(H * 0.008));
+    g.fillStyle = '#ab8820';
+    g.fillRect(L, Math.round(H * 0.489), R - L, 8);
 
     // الرقم الكبير + «أوردر على الموقع» على اليمين
     const countBase = y(0.624);
@@ -338,8 +355,8 @@ export class AdminPoster {
       qr.onload = () => {
         const qs = Math.round(W * 0.131);
         g.fillStyle = '#ffffff';
-        g.fillRect(L, y(0.821), qs, qs);
-        g.drawImage(qr, L + 8, y(0.821) + 8, qs - 16, qs - 16);
+        g.fillRect(L, y(0.807), qs, qs);
+        g.drawImage(qr, L + 8, y(0.807) + 8, qs - 16, qs - 16);
       };
       qr.src = this.qrUrl;
     }
@@ -352,6 +369,24 @@ export class AdminPoster {
     g.fillText('briski-eg.vercel.app', R, y(0.936));
   }
 
+  /** رفع صورة العميل: بتتخزن في storage وبترتبط برقمه في customer_photos. */
+  async uploadPhoto(file: File): Promise<string | null> {
+    if (!supabase) return null;
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = `${this.last10()}-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('customer-photos').upload(path, file, {
+      upsert: true,
+      contentType: file.type || 'image/jpeg',
+    });
+    if (error) throw new Error(error.message);
+    const { data } = supabase.storage.from('customer-photos').getPublicUrl(path);
+    const url = data.publicUrl;
+    await supabase
+      .from('customer_photos')
+      .upsert({ phone: this.last10(), url, updated_at: new Date().toISOString() }, { onConflict: 'phone' });
+    return url;
+  }
+
   pickPhoto(e: Event): void {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
@@ -359,18 +394,31 @@ export class AdminPoster {
       this.toast.show('الصورة كبيرة — اختار صورة أصغر من ٦ ميجا');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = String(reader.result || '');
-      this.photo.set(url);
-      try {
-        localStorage.setItem(this.key(), url);
-      } catch {
-        this.toast.show('الصورة اتحطّت، بس المتصفح مش قادر يحفظها');
-      }
-      void this.redraw();
-    };
-    reader.readAsDataURL(file);
+    this.busy.set(true);
+    void this.uploadPhoto(file)
+      .then(async (url) => {
+        if (url) {
+          this.photo.set(url);
+          try {
+            localStorage.setItem(this.key(), url);
+          } catch {
+            /* الكاش مش مهم لو اتحفظت في السجل */
+          }
+        }
+        await this.redraw();
+        this.toast.show('صورة العميل اتحفظت');
+      })
+      .catch((err) => {
+        // لو الرفع فشل، نعرض الصورة محليًا على الأقل
+        const reader = new FileReader();
+        reader.onload = () => {
+          this.photo.set(String(reader.result || ''));
+          void this.redraw();
+        };
+        reader.readAsDataURL(file);
+        this.toast.show(err instanceof Error ? err.message : 'الرفع فشل — الصورة اتعرضت بس مش محفوظة');
+      })
+      .finally(() => this.busy.set(false));
   }
 
   clearPhoto(): void {
@@ -379,6 +427,9 @@ export class AdminPoster {
       localStorage.removeItem(this.key());
     } catch {
       /* ignore */
+    }
+    if (supabase) {
+      void supabase.from('customer_photos').delete().eq('phone', this.last10());
     }
     void this.redraw();
   }
