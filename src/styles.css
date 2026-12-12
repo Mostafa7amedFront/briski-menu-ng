@@ -14541,13 +14541,14 @@ section.ds-card > .ds-card-h {
   text-align: center;
 }
 .ocard-items { margin: 8px 0 0; color: #6b4a2a; font-size: 12.5px; line-height: 1.7; text-align: center; }
-.ocard-price { margin-top: 10px; }
+.ocard-price { display: block !important; margin-top: 10px; text-align: center; }
+.ocard-price b, .ocard-cur, .ocard-old { display: block !important; }
 .ocard-price b {
   display: block; color: var(--m, #630716); font-size: clamp(38px, 13vw, 54px);
   font-weight: 900; line-height: 1;
 }
 .ocard-cur { display: block; color: #c9a227; font-size: 14px; font-weight: 900; margin-top: 4px; }
-.ocard-old { display: block; color: #a4917c; font-size: 12px; font-weight: 700; margin-top: 4px; }
+.ocard-old { color: #a4917c; font-size: 12px; font-weight: 700; margin-top: 6px; }
 .ocard-foot {
   background: var(--m, #630716); display: flex; align-items: center; justify-content: center;
   padding: 10px 0;
