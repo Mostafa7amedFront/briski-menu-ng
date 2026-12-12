@@ -44,20 +44,38 @@ const SEEN_KEY = 'briski-admin-seen';
           <b class="adm-top-t">لوحة التحكم</b>
 
           <div class="adm-top-actions">
-            <a class="adm-top-me" routerLink="/admin/profile" aria-label="حسابي" title="حسابي">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
-              <span>حسابي</span>
-            </a>
-            <a class="adm-top-ic" href="/" target="_blank" rel="noopener" aria-label="الموقع" title="افتح الموقع">
-              <img src="img/icons/site.svg" alt="" />
-            </a>
             <a class="adm-top-ic" routerLink="/admin/notifications" aria-label="الإشعارات">
               <img src="img/icons/bell.svg" alt="" />
               @if (unread() > 0) {
                 <span class="adm-top-badge">{{ unread() }}</span>
               }
             </a>
-            <button class="adm-logout sm" type="button" (click)="out()">خروج</button>
+
+            <button class="adm-av" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="حسابي">
+              {{ initial() }}
+            </button>
+
+            @if (menu()) {
+              <div class="adm-menu-scrim" (click)="menu.set(false)"></div>
+              <div class="adm-menu" role="menu">
+                <div class="adm-menu-me">
+                  <b>{{ displayName() }}</b>
+                  <em dir="ltr">{{ auth.email() || '—' }}</em>
+                </div>
+                <a class="adm-menu-i" routerLink="/admin/profile" (click)="menu.set(false)">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /></svg>
+                  حسابي
+                </a>
+                <a class="adm-menu-i" href="/" target="_blank" rel="noopener" (click)="menu.set(false)">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></svg>
+                  الموقع
+                </a>
+                <button class="adm-menu-i out" type="button" (click)="menu.set(false); out()">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4M8 8l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" /></svg>
+                  خروج
+                </button>
+              </div>
+            }
           </div>
 
         </header>
@@ -79,12 +97,19 @@ const SEEN_KEY = 'briski-admin-seen';
   `,
 })
 export class AdminShell implements OnDestroy {
-  private readonly auth = inject(AdminAuth);
+  readonly auth = inject(AdminAuth);
   private readonly router = inject(Router);
   readonly data = inject(AdminData);
   price = egp;
 
   private readonly seen = signal<number>(Number(localStorage.getItem(SEEN_KEY) || 0) || Date.now());
+  readonly menu = signal(false);
+  readonly displayName = computed(() => {
+    const mail = this.auth.email() || '';
+    const local = mail.split('@')[0] || 'بريسكي';
+    return local.replace(/[._-]+/g, ' ').trim() || 'بريسكي';
+  });
+  readonly initial = computed(() => (this.displayName() || 'ب').trim().charAt(0).toUpperCase());
 
   /** الشريط الجانبي على الديسكتوب: كل الأقسام مفتوحة، مفيش «المزيد» */
   readonly sideLinks = [
