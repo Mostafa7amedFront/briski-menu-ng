@@ -249,49 +249,14 @@ const STEPS = [
             }
           </div>
 
-          @if (o.lat && o.lng) {
-            <div class="sh-map">
-              <iframe
-                #mapFrame
-                title="موقع العميل"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-              ></iframe>
-              <a class="sh-map-btn" [href]="maps(o)" target="_blank" rel="noopener">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
-                  <circle cx="12" cy="10" r="2.6" />
-                </svg>
-                افتح في الخرائط
-              </a>
-            </div>
-          } @else {
-            <a class="sh-map-btn wide" [href]="maps(o)" target="_blank" rel="noopener">
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
-                <circle cx="12" cy="10" r="2.6" />
-              </svg>
-              افتح العنوان في الخرائط
-            </a>
-          }
+          <!-- مفيش خريطة جوّه الشيت: العنوان مكتوب فوق، والزرار بيفتحه في تطبيق الخرائط -->
+          <a class="sh-map-open" [href]="maps(o)" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.6" />
+            </svg>
+            عرض في الخريطة
+          </a>
 
           <div class="sh-contact">
             <a class="sh-call" [href]="'tel:' + o.phone">
@@ -460,18 +425,9 @@ export class CourierPage implements OnDestroy {
   private timer: ReturnType<typeof setInterval> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private readonly mapFrame = viewChild<ElementRef<HTMLIFrameElement>>('mapFrame');
 
   constructor() {
     void this.boot();
-    // إطار الخريطة لازم يتحط له src من الكود، لأن Angular بيمنع ربطه من التمبلت
-    effect(() => {
-      const el = this.mapFrame()?.nativeElement;
-      const o = this.sel();
-      if (!el) return;
-      if (o && o.lat && o.lng) el.setAttribute('src', this.mapSrc(o));
-      else el.removeAttribute('src');
-    });
   }
 
   ngOnDestroy() {
@@ -671,14 +627,6 @@ export class CourierPage implements OnDestroy {
 
   pay(p: string): string {
     return p === 'cod' ? 'كاش عند التسليم' : p === 'vodafone' ? 'فودافون كاش' : 'إنستاباي';
-  }
-
-  /** خريطة ثابتة بعلامة على المكان (OpenStreetMap بتسمح بالعرض جوه الصفحة) */
-  mapSrc(o: Job): string {
-    if (!o.lat || !o.lng) return '';
-    const d = 0.004;
-    const box = [o.lng - d, o.lat - d, o.lng + d, o.lat + d].map((v) => v.toFixed(6)).join(',');
-    return `https://www.openstreetmap.org/export/embed.html?bbox=${box}&layer=mapnik&marker=${o.lat},${o.lng}`;
   }
 
   maps(o: Job): string {
