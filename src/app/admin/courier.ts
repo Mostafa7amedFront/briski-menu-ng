@@ -29,6 +29,7 @@ type Job = {
   payment_method: string;
   status: string;
   created_at: string;
+  delivered_at?: string | null;
   lat?: number | null;
   lng?: number | null;
 };
@@ -74,13 +75,13 @@ const STEPS = [
 
       <div class="drv-nums">
         <div class="drv-num">
-          <span>معاك</span><b>{{ n(active().length) }}</b>
+          <span>معاك</span><b><app-money [v]="cashToday()" /></b>
         </div>
         <div class="drv-num">
           <span>سلّمت النهاردة</span><b>{{ n(doneToday()) }}</b>
         </div>
         <div class="drv-num">
-          <span>كاش محصّل</span><b>{{ price(cashToday()) }}</b>
+          <span>كاش محصّل</span><b><app-money [v]="cashToday()" /></b>
         </div>
       </div>
 
@@ -534,18 +535,33 @@ export class CourierPage implements OnDestroy {
     return out;
   });
 
+  /** اتسلّم النهاردة: بنحسب يوم التسليم نفسه، مش يوم إنشاء الطلب */
   doneToday(): number {
     const d = new Date().toISOString().slice(0, 10);
-    return this.jobs().filter((o) => o.status === 'done' && o.created_at.slice(0, 10) === d).length;
+    return this.jobs().filter((o) => o.status === 'done' && this.doneDay(o) === d).length;
   }
 
+  /** يوم التسليم (وبدون تاريخ تسليم، بنرجع لتاريخ الإنشاء) */
+  private doneDay(o: Job): string {
+    const at = (o as Job & { delivered_at?: string | null }).delivered_at || o.created_at || '';
+    return String(at).slice(0, 10);
+  }
+
+  /** الكاش اللي اتحصّل النهاردة: طلبات كاش اتسلّمت النهاردة (بتاريخ التسليم) */
   cashToday(): number {
     const d = new Date().toISOString().slice(0, 10);
     return this.jobs()
       .filter(
-        (o) => o.status === 'done' && o.payment_method === 'cod' && o.created_at.slice(0, 10) === d,
+        (o) =>
+          o.status === 'done' && this.isCash(o.payment_method) && this.doneDay(o) === d,
       )
       .reduce((t, o) => t + Number(o.total || 0), 0);
+  }
+
+  /** الدفع كاش بيتكتب بأكتر من شكل (cod / cash / كاش) */
+  private isCash(m: string): boolean {
+    const v = String(m || '').toLowerCase();
+    return v === 'cod' || v === 'cash' || v.includes('كاش') || v.includes('استلام');
   }
 
   val(e: Event) {

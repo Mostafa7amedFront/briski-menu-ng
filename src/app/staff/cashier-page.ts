@@ -24,6 +24,7 @@ type Row = {
   total: number;
   payment_method: string;
   status: string;
+  delivered_at?: string | null;
   receipt_url?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -645,14 +646,23 @@ export class CashierPage implements OnDestroy {
     return (e.target as HTMLInputElement).value;
   }
 
-  doneToday(): number {
-    const d = new Date().toISOString().slice(0, 10);
-    return this.rows().filter((r) => r.status === 'confirmed' && r.created_at.slice(0, 10) === d)
-      .length;
+  /** يوم التسليم نفسه (وبدون تاريخ تسليم بنرجع لتاريخ الإنشاء) */
+  private doneDay(r: Row): string {
+    return String(r.delivered_at || r.created_at || '').slice(0, 10);
   }
 
+  /** الطلبات اللي اتسلّمت النهاردة */
+  doneToday(): number {
+    const d = new Date().toISOString().slice(0, 10);
+    return this.rows().filter((r) => r.status === 'done' && this.doneDay(r) === d).length;
+  }
+
+  /** إجمالي مبيعات النهاردة = مجموع الطلبات اللي اتسلّمت النهاردة */
   totalToday(): number {
-    return this.waiting().reduce((t, r) => t + Number(r.total || 0), 0);
+    const d = new Date().toISOString().slice(0, 10);
+    return this.rows()
+      .filter((r) => r.status === 'done' && this.doneDay(r) === d)
+      .reduce((t, r) => t + Number(r.total || 0), 0);
   }
 
   async received(o: Row) {
