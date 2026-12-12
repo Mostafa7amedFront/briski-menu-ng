@@ -14518,18 +14518,23 @@ section.ds-card > .ds-card-h {
   background: #fbf4e8;
 }
 
-/* ===== كارت العرض في المنيو: نجمة دهبي واسم العرض، من غير صورة ===== */
-.ocard-starwrap {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  min-height: 104px; padding: 20px 22px 12px;
+/* ===== كارت العرض في المنيو: نفس شكل كارت الكوبون ===== */
+.ocard {
+  background: #fffdf8; border: 0; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 2px 10px #00000010;
+  border-top: 3px solid var(--g, #f2a71b);
+  padding: 14px 16px 14px;
 }
-.ocard-burst {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 92%; height: 82%; overflow: visible;
+.ocard-head { display: flex; justify-content: flex-start; margin-bottom: 6px; }
+.ocard-kicker { color: #a4917c; font-size: 12px; font-weight: 700; }
+.ocard-hero {
+  margin: 0; color: var(--m, #630716); font-size: 26px; font-weight: 900;
+  line-height: 1.2; text-align: right;
 }
-.ocard-burst path { fill: var(--m, #630716); stroke: var(--g, #f2a71b); stroke-width: 3; }
-.ocard-star-name {
-  position: relative; z-index: 1; margin: 0; color: #fff; font-weight: 900;
-  font-size: 18px; line-height: 1.25; text-align: center; max-width: 74%;
+.ocard-items { margin: 6px 0 0; color: #6b5b4b; font-size: 13px; line-height: 1.6; text-align: right; }
+.ocard-rule {
+  height: 0; border-top: 2px dashed var(--g, #f2a71b); opacity: .55;
+  margin: 12px 0;
 }
-.ocard-body { padding: 6px 14px 14px; }
+.ocard-price-l { display: block; color: #a4917c; font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+.ocard-body { padding: 0; }
