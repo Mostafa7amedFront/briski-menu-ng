@@ -47,7 +47,9 @@ type Cashier = { user_id: string; email: string | null; role: string; created_at
             <span class="cc-av">{{ (c.name || c.email || 'ك').charAt(0) }}</span>
             <span class="cc-id">
               <b>{{ c.name || c.email || 'كاشير' }}</b>
-              <em dir="ltr">{{ c.phone || c.email }}</em>
+              @if (c.phone) {
+                <em dir="ltr">{{ c.phone }}</em>
+              }
             </span>
             <span class="cc-state" [class.busy]="(live()[c.user_id] || 0) > 0">
               {{ (live()[c.user_id] || 0) > 0 ? 'مشغول · ' + live()[c.user_id] : 'فاضي' }}
