@@ -26,7 +26,7 @@ type Card = {
         <div class="x-hero-waves"></div>
         <div class="x-hero-in">
           <p class="x-hero-hi">لوحة تحكم مطعمك</p>
-          <h1>أهلاً بعودتك، {{ who() }} 👋</h1>
+          <h1>أهلاً بعودتك، {{ who() }}</h1>
           <p class="x-hero-sub">تابع أداء بريسكي وطلباتك ومبيعاتك من مكان واحد.</p>
         </div>
       </section>
@@ -72,7 +72,7 @@ type Card = {
 
       <div class="x-card wide">
         <div class="x-card-h">
-          <h2>الطلبات آخر 7 أيام</h2>
+          <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7" /></svg>الطلبات آخر 7 أيام</h2>
           <a class="adm-btn" routerLink="/admin/orders">كل الطلبات</a>
         </div>
         @if (data.orders().length) {
@@ -92,7 +92,7 @@ type Card = {
 
       <div class="x-card wide">
         <div class="x-card-h">
-          <h2>آخر الطلبات</h2>
+          <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2" /></svg>آخر الطلبات</h2>
           <a class="adm-btn" routerLink="/admin/orders">الكل</a>
         </div>
         @for (o of recent(); track o.id) {
@@ -153,7 +153,10 @@ export class AdminDashboard {
     const cash = live.filter((o) => o.payment_method === 'cod' && o.status === 'done').reduce((s, o) => s + Number(o.total || 0), 0);
     const awaiting = live.filter((o) => o.payment_method !== 'cod' && !o.receipt_url);
     const pending = awaiting.reduce((s, o) => s + Number(o.total || 0), 0);
-    const byKind = (k: string) => awaiting.filter((o) => o.payment_method === k).reduce((s, o) => s + Number(o.total || 0), 0);
+    // كل طلبات التحويل من النوع ده، مش بس اللي مستنية إيصال - وإلا الطلب اللي اتأكد
+    // أو اتسلّم يختفي من الخانة وتبان صفر رغم إنه مدفوع بالطريقة دي
+    const byKind = (k: string) =>
+      live.filter((o) => o.payment_method === k).reduce((s, o) => s + Number(o.total || 0), 0);
     const customers = new Set(live.map((o) => (o.phone || '').replace(/\D/g, ''))).size;
     const today = all.filter((o) => new Date(o.created_at).getTime() >= new Date().setHours(0, 0, 0, 0)).length;
 
@@ -163,8 +166,8 @@ export class AdminDashboard {
       { key: 'today', icon: 'calendar', tone: 'mint', sub: 'من أول اليوم', title: 'طلبات النهاردة', value: n(today), days: this.daily(() => 1) },
       { key: 'avg', icon: 'avg', tone: 'rose', sub: 'لكل طلب عليه مبيعات', title: 'متوسط الطلب', value: this.price(live.length ? Math.round(revenue / live.length) : 0), days: this.daily((o) => Number(o.total || 0)) },
       { key: 'cash', icon: 'cash', tone: 'mint', sub: 'كاش اتدفع فعليًا', title: 'المبلغ المحصّل', value: this.price(cash), days: this.daily((o) => (o.payment_method === 'cod' ? Number(o.total || 0) : 0)) },
-      { key: 'instapay', icon: 'instapay', tone: 'mint', sub: 'تحويلات مستنية', title: 'إنستاباي', value: this.price(byKind('instapay')), days: this.daily((o) => (o.payment_method === 'instapay' ? Number(o.total || 0) : 0)) },
-      { key: 'vodafone', icon: 'vodafone', tone: 'sand', sub: 'تحويلات مستنية', title: 'فودافون كاش', value: this.price(byKind('vodafone')), days: this.daily((o) => (o.payment_method === 'vodafone' ? Number(o.total || 0) : 0)) },
+      { key: 'instapay', icon: 'instapay', tone: 'mint', sub: 'إجمالي التحويلات', title: 'إنستاباي', value: this.price(byKind('instapay')), days: this.daily((o) => (o.payment_method === 'instapay' ? Number(o.total || 0) : 0)) },
+      { key: 'vodafone', icon: 'vodafone', tone: 'sand', sub: 'إجمالي التحويلات', title: 'فودافون كاش', value: this.price(byKind('vodafone')), days: this.daily((o) => (o.payment_method === 'vodafone' ? Number(o.total || 0) : 0)) },
       { key: 'units', icon: 'units', tone: 'mint', sub: 'عدد الأصناف', title: 'الوحدات المباعة', value: n(units), days: this.daily((o) => (o.items ?? []).reduce((x: number, l: any) => x + Number(l.q || 0), 0)) },
       { key: 'discount', icon: 'discount', tone: 'rose', sub: 'كوبونات وخصومات', title: 'إجمالي الخصومات', value: this.price(discounts), days: this.daily((o) => Number(o.discount || 0)) },
       { key: 'customers', icon: 'customers', tone: 'sand', sub: 'أرقام مختلفة', title: 'العملاء', value: n(customers), days: this.daily(() => 1) },

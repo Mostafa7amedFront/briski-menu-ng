@@ -38,6 +38,7 @@ type Row = { name: string; q: number };
               @if (image()) {
                 <img [src]="image()!" alt="صورة العرض" />
                 <span class="adm-up-x">تغيير الصورة</span>
+                <button class="img-x up" type="button" (click)="$event.stopPropagation(); image.set('')" aria-label="شيل الصورة" title="شيل الصورة"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg></button>
               } @else {
                 <div class="adm-up-ph">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
@@ -49,9 +50,6 @@ type Row = { name: string; q: number };
             <input #file type="file" accept="image/*" hidden (change)="pickImg($event)" />
             <div class="adm-up-btns">
               <button type="button" class="adm-btn sm ghost" (click)="file.click()">{{ uploading() ? 'بيرفع…' : 'اختار صورة' }}</button>
-              @if (image()) {
-                <button type="button" class="adm-btn sm ghost danger" (click)="image.set('')">شيل الصورة</button>
-              }
             </div>
             <input class="ds-in" style="margin-top:8px" [ngModel]="image()" (ngModelChange)="image.set($event)" placeholder="أو الصق لينك الصورة" />
           </div>
@@ -117,13 +115,13 @@ type Row = { name: string; q: number };
               </span>
             </div>
             <div class="lst-foot">
-              <button class="lst-act-i" type="button" (click)="edit(o)">تعديل</button>
+              <button class="lst-act-i ico" type="button" (click)="edit(o)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
               <button class="lst-act-i" type="button" (click)="toggle(o)">{{ o.is_active ? 'إيقاف' : 'تشغيل' }}</button>
               @if (confirmId() === o.id) {
                 <button class="lst-act-i danger" type="button" (click)="del(o.id)">تأكيد الحذف</button>
                 <button class="lst-act-i" type="button" (click)="confirmId.set('')">إلغاء</button>
               } @else {
-                <button class="lst-act-i danger" type="button" (click)="confirmId.set(o.id)">حذف</button>
+                <button class="lst-act-i danger ico" type="button" (click)="confirmId.set(o.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
               }
             </div>
           </article>

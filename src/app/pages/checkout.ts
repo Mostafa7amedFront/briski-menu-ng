@@ -90,8 +90,12 @@ type Pay = { id: string; label: string; hint: string; wallet: string; kind: 'cod
 
             @if (receiptFile()) {
               <div class="wallet-prev">
-                <img [src]="receiptUrl()" alt="الإيصال" />
-                <button type="button" class="wallet-rm" (click)="clearReceipt()">شيل الصورة</button>
+                <div class="img-x-wrap wide">
+                  <a class="img-open" [href]="receiptUrl()" target="_blank" rel="noopener" aria-label="افتح صورة الإيصال بحجمها الكامل">
+                    <img [src]="receiptUrl()" alt="الإيصال" />
+                  </a>
+                  <button type="button" class="img-x" (click)="clearReceipt()" aria-label="شيل صورة الإيصال" title="شيل صورة الإيصال"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg></button>
+                </div>
               </div>
               <label class="wallet-amt">
                 <span>المبلغ اللي حوّلته</span>
@@ -157,6 +161,15 @@ type Pay = { id: string; label: string; hint: string; wallet: string; kind: 'cod
 export class CheckoutPage {
   readonly cart = inject(Cart);
   private readonly store = inject(Store);
+  /** رسالة واضحة للعميل بدل نص الخطأ الإنجليزي من قاعدة البيانات. */
+  private humanError(raw?: string | null): string {
+    const e = String(raw || '');
+    if (/network|fetch|timeout|abort/i.test(e)) return 'النت فصل. اتأكد من الاتصال وجرّب تاني.';
+    if (/duplicate|unique|already/i.test(e)) return 'الطلب ده اتسجل قبل كده. بص في «طلباتي».';
+    if (/foreign key|violates|syntax|column|relation/i.test(e)) return 'حصلت مشكلة عندنا وإحنا بنسجل الطلب. جرّب تاني بعد شوية، ولو كملت كلمنا.';
+    return 'الطلب مابعتش. جرّب تاني، ولو المشكلة كملت كلمنا.';
+  }
+
   private readonly router = inject(Router);
 
   readonly name = signal('');
@@ -374,7 +387,7 @@ export class CheckoutPage {
     });
     if (r.error || !r.order) {
       this.sending.set(false);
-      this.sendError.set('الطلب مابعتش: ' + (r.error || 'حاول تاني'));
+      this.sendError.set(this.humanError(r.error));
       return;
     }
 

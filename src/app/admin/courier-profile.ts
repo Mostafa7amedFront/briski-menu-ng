@@ -18,7 +18,7 @@ type O = {
 };
 
 /**
- * بروفايل الكورير في الأدمن — بنفس تخطيط وكروت صفحة العميل:
+ * بروفايل الدليفري في الأدمن — بنفس تخطيط وكروت صفحة العميل:
  * هيدر + أزرار تواصل + أرقام + كروت الطلبات.
  */
 @Component({
@@ -28,14 +28,14 @@ type O = {
     <div class="adm-page">
       <div class="adm-head">
         <div>
-          <h1>{{ c()?.name || 'كورير' }}</h1>
+          <h1>{{ c()?.name || 'دليفري' }}</h1>
           <p class="adm-sub" dir="ltr">{{ c()?.phone }}@if (c()?.plate) { · {{ c()?.plate }} }</p>
         </div>
         <a class="ds-btn sm" routerLink="/admin/delivery">رجوع</a>
       </div>
 
       @if (!c()) {
-        <div class="cust-empty"><b>مفيش كورير بالرقم ده</b><span>ارجع لقايمة الدليفري واختار واحد تاني.</span></div>
+        <div class="cust-empty"><b>مفيش دليفري بالرقم ده</b><span>ارجع لقايمة الدليفري واختار واحد تاني.</span></div>
       } @else {
         <div class="cust-acts">
           <a class="qa-btn" [href]="'tel:' + (c()?.phone || '')" aria-label="اتصال">
@@ -57,9 +57,19 @@ type O = {
           <div><span>كاش محصّل</span><b class="cust-kpi-d">{{ price(cash()) }}</b></div>
         </div>
 
-        <section class="ds-card">
-          <div class="ds-card-h"><h2>طلبات في إيده</h2></div>
-          @for (o of inHand(); track o.id) {
+        <div class="prof-tabs">
+          <button type="button" [class.on]="tab() === 'now'" (click)="tab.set('now')">طلبات في إيده <i>{{ num(inHand().length) }}</i></button>
+          <button type="button" [class.on]="tab() === 'done'" (click)="tab.set('done')">طلبات وصلها <i>{{ num(done().length) }}</i></button>
+        </div>
+
+        <label class="prof-search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+          <input type="search" placeholder="دور برقم الطلب أو اسم العميل" [value]="q()" (input)="q.set(val($event))" aria-label="دور برقم الطلب أو اسم العميل" />
+        </label>
+
+        @if (tab() === 'now') {
+          <section class="ds-card">
+          @for (o of inHandF(); track o.id) {
             <a class="cust-ord" [routerLink]="['/admin/orders', o.id]">
               <div class="cust-ord-h">
                 <b dir="ltr">#{{ o.order_no }}</b>
@@ -75,11 +85,10 @@ type O = {
           @if (!inHand().length) {
             <p class="adm-muted">مفيش طلبات في إيده دلوقتي.</p>
           }
-        </section>
-
-        <section class="ds-card">
-          <div class="ds-card-h"><h2>طلبات وصّلها</h2></div>
-          @for (o of done(); track o.id) {
+          </section>
+        } @else {
+          <section class="ds-card">
+          @for (o of doneF(); track o.id) {
             <a class="cust-ord" [routerLink]="['/admin/orders', o.id]">
               <div class="cust-ord-h">
                 <b dir="ltr">#{{ o.order_no }}</b>
@@ -95,7 +104,8 @@ type O = {
           @if (!done().length) {
             <p class="adm-muted">لسه مفيش طلبات متسلّمة.</p>
           }
-        </section>
+          </section>
+        }
       }
     </div>
   `,
@@ -103,6 +113,18 @@ type O = {
 export class AdminCourierProfile {
   private readonly route = inject(ActivatedRoute);
   readonly c = signal<C | null>(null);
+  readonly tab = signal<'now' | 'done'>('now');
+  readonly q = signal('');
+  val(e: Event): string {
+    return (e.target as HTMLInputElement).value;
+  }
+  private hit(o: O): boolean {
+    const s = this.q().trim().toLowerCase();
+    if (!s) return true;
+    return (o.order_no + ' ' + o.customer_name + ' ' + o.phone).toLowerCase().includes(s);
+  }
+  readonly inHandF = computed(() => this.inHand().filter((o) => this.hit(o)));
+  readonly doneF = computed(() => this.done().filter((o) => this.hit(o)));
   readonly orders = signal<O[]>([]);
   price = egp;
   n = n;

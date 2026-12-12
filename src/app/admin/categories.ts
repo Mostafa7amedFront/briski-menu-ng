@@ -71,8 +71,8 @@ import { n, pl } from '../core/format';
                 </span>
               </div>
               <div class="lst-foot">
-                <button class="lst-act-i" type="button" (click)="start(c.id, c.name)">تعديل</button>
-                <button class="lst-act-i danger" type="button" (click)="del(c.id)">حذف</button>
+                <button class="lst-act-i ico" type="button" (click)="start(c.id, c.name)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
+                <button class="lst-act-i danger ico" type="button" (click)="del(c.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
               </div>
             }
           </article>

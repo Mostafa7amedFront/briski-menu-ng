@@ -1,4 +1,13 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { supabase } from '../core/supabase';
 import { egp, n } from '../core/format';
@@ -18,7 +27,10 @@ type Row = {
   lat?: number | null;
   lng?: number | null;
   created_at: string;
+  courier_id?: string | null;
 };
+
+type Courier = { id: string; name: string };
 
 /**
  * شاشة الكاشير: صفحة مستقلة تمامًا (مش جوه اللوحة ولا الموقع).
@@ -60,86 +72,49 @@ type Row = {
       }
 
       <div class="cs2-wrap">
-        @if (payStation && pending().length) {
-          <h2 class="cs2-title">مستنية تأكيد الدفع</h2>
-          @for (o of pending(); track o.id) {
-            <article class="cs2-card pay">
-              <div class="cs2-card-top">
-                <b dir="ltr">#{{ o.order_no }}</b>
-                <span class="cs2-time">{{ time(o.created_at) }}</span>
-              </div>
+        <div class="cs2-bar">
+          <div class="cs2-search">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              width="18"
+              height="18"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.2-3.2" />
+            </svg>
+            <input placeholder="دوّر برقم الطلب" [value]="q()" (input)="q.set(val($event))" />
+          </div>
+          <div class="cv-tabs">
+            <button
+              type="button"
+              class="cv-tab"
+              [class.on]="tab() === 'in'"
+              (click)="tab.set('in')"
+            >
+              الطلبات الجاية <span>{{ num(inCount()) }}</span>
+            </button>
+            <button
+              type="button"
+              class="cv-tab"
+              [class.on]="tab() === 'out'"
+              (click)="tab.set('out')"
+            >
+              استلمتها <span>{{ num(outCount()) }}</span>
+            </button>
+          </div>
+        </div>
 
-              <div class="cs2-cust">
-                <b>{{ o.customer_name }}</b>
-                <a dir="ltr" [href]="'tel:' + o.phone">{{ o.phone }}</a>
-              </div>
-
-              <p class="cs2-addr">{{ o.address }}</p>
-
-              <div class="cs2-foot">
-                <span class="cs2-pay">{{ pay(o.payment_method) }}</span>
-                <b class="cs2-total">{{ price(o.total) }}</b>
-              </div>
-
-              @if (shot(o)) {
-                <a class="cs2-shot" [href]="shot(o)" target="_blank" rel="noopener">
-                  <img [src]="shot(o)" alt="إيصال التحويل" />
-                  <em>افتح الإيصال بحجمه</em>
-                </a>
-              } @else {
-                <div class="cs2-noshot">بيتم تحميل الإيصال…</div>
-              }
-
-              @if (rejOpen() === o.id) {
-                <input
-                  class="cs2-in"
-                  placeholder="سبب الرفض (بيوصل للعميل)"
-                  [value]="why()"
-                  (input)="why.set(val($event))"
-                />
-                <div class="cs2-acts">
-                  <button
-                    type="button"
-                    class="cs2-btn"
-                    [disabled]="busy() === o.id || why().trim().length < 3"
-                    (click)="reject(o)"
-                  >
-                    تأكيد الرفض
-                  </button>
-                  <button type="button" class="cs2-btn ghost" (click)="rejOpen.set('')">
-                    إلغاء
-                  </button>
-                </div>
-              } @else {
-                <div class="cs2-acts">
-                  <button
-                    type="button"
-                    class="cs2-btn"
-                    [disabled]="busy() === o.id"
-                    (click)="approve(o)"
-                  >
-                    {{ busy() === o.id ? 'بيتحفظ…' : 'تأكيد الدفع' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs2-btn ghost"
-                    [disabled]="busy() === o.id"
-                    (click)="rejOpen.set(o.id)"
-                  >
-                    رفض
-                  </button>
-                </div>
-              }
-            </article>
-          }
-        }
-
-        <h2 class="cs2-title">الطلبات الجاية</h2>
-
-        @for (o of waiting(); track o.id) {
-          <article class="cv-card cash" data-s="new">
+        @for (o of list(); track o.id) {
+          <article class="cv-card cash" [attr.data-s]="o.status" (click)="open(o)">
             <div class="cv-top">
-              <span class="cv-chip" data-s="new"><i aria-hidden="true"></i>جديد</span>
+              <span class="cv-chip" [attr.data-s]="o.status">
+                <i aria-hidden="true"></i>
+                {{ label(o.status) }}
+              </span>
               <span class="cv-no" dir="ltr">#{{ o.order_no }}</span>
             </div>
 
@@ -169,58 +144,233 @@ type Row = {
             </p>
 
             <div class="cv-foot">
-              <span class="cv-pay">{{ pay(o.payment_method) }}</span>
+              <span class="cv-pay" [attr.data-p]="o.payment_method">{{
+                pay(o.payment_method)
+              }}</span>
+              @if (o.courier_id) {
+                <span class="cs2-courier">{{ courierName(o.courier_id) || 'كوري' }}</span>
+              }
               <span class="cs2-time">{{ time(o.created_at) }}</span>
             </div>
 
-            <div class="cs2-acts">
-              @if (o.lat && o.lng) {
-                <a
-                  class="cs2-btn ghost"
-                  [href]="'https://www.google.com/maps/search/?api=1&query=' + o.lat + ',' + o.lng"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  مكان الطلب
-                </a>
+            <div class="cs2-acts-wrap" (click)="$event.stopPropagation()">
+              @if (o.status === 'pending_payment' && payStation) {
+                @if (shot(o)) {
+                  <a class="cs2-shot" [href]="shot(o)" target="_blank" rel="noopener">
+                    <img [src]="shot(o)" alt="إيصال التحويل" />
+                    <em>افتح الإيصال بحجمه</em>
+                  </a>
+                } @else {
+                  <div class="cs2-noshot">بيتم تحميل الإيصال…</div>
+                }
+                @if (rejOpen() === o.id) {
+                  <input
+                    class="cs2-in"
+                    placeholder="سبب الرفض (بيوصل للعميل)"
+                    [value]="why()"
+                    (input)="why.set(val($event))"
+                  />
+                  <div class="cs2-acts">
+                    <button
+                      type="button"
+                      class="cs2-btn"
+                      [disabled]="busy() === o.id || why().trim().length < 3"
+                      (click)="reject(o)"
+                    >
+                      تأكيد الرفض
+                    </button>
+                    <button type="button" class="cs2-btn ghost" (click)="rejOpen.set('')">
+                      إلغاء
+                    </button>
+                  </div>
+                } @else {
+                  <div class="cs2-acts">
+                    <button
+                      type="button"
+                      class="cs2-btn"
+                      [disabled]="busy() === o.id"
+                      (click)="approve(o)"
+                    >
+                      {{ busy() === o.id ? 'بيتحفظ…' : 'تأكيد الدفع' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="cs2-btn ghost"
+                      [disabled]="busy() === o.id"
+                      (click)="rejOpen.set(o.id)"
+                    >
+                      رفض
+                    </button>
+                  </div>
+                }
+              } @else if (o.status === 'new') {
+                <div class="cs2-acts">
+                  @if (o.lat && o.lng) {
+                    <a
+                      class="cs2-btn ghost"
+                      [href]="
+                        'https://www.google.com/maps/search/?api=1&query=' + o.lat + ',' + o.lng
+                      "
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      مكان الطلب
+                    </a>
+                  }
+                  <button
+                    type="button"
+                    class="cs2-btn"
+                    [disabled]="busy() === o.id"
+                    (click)="received(o)"
+                  >
+                    {{ busy() === o.id ? 'بيتحفظ…' : 'استلمت الطلب' }}
+                  </button>
+                </div>
+              } @else {
+                <div class="cs2-acts">
+                  <span class="cs2-ok">{{
+                    o.status === 'done' ? 'اتسلّم ✓' : 'تم استلام الطلب ✓'
+                  }}</span>
+                </div>
               }
-              <button
-                type="button"
-                class="cs2-btn"
-                [disabled]="busy() === o.id"
-                (click)="received(o)"
-              >
-                {{ busy() === o.id ? 'بيتحفظ…' : 'استلمت الطلب' }}
-              </button>
             </div>
           </article>
         }
 
-        @if (taken().length) {
-          <h2 class="cs2-title">استلمتها دلوقتي</h2>
-          @for (o of taken(); track o.id) {
-            <article class="cs2-card ok">
-              <div class="cs2-card-top">
-                <b dir="ltr">#{{ o.order_no }}</b>
-                <span class="cs2-time">{{ time(o.created_at) }}</span>
-              </div>
-              <div class="cs2-cust">
-                <b>{{ o.customer_name }}</b>
-              </div>
-              <p class="cs2-addr">{{ o.address }}</p>
-              <div class="cs2-foot">
-                <span class="cs2-ok">تم استلام الطلب ✓</span>
-                <b class="cs2-total">{{ price(o.total) }}</b>
-              </div>
-            </article>
-          }
-        }
-
-        @if (!waiting().length) {
+        @if (!list().length) {
           <div class="cs2-empty">
-            <b>مفيش طلبات جاية دلوقتي</b>
+            <b>مفيش طلبات في القسم ده</b>
             <span>أول ما يوصل طلب هيظهر هنا على طول، ومن غير ما تعمل تحديث.</span>
           </div>
+        }
+
+        @if (sel(); as o) {
+          <div class="sh-back" (click)="close()"></div>
+          <section
+            class="sh"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="'طلب ' + o.order_no"
+          >
+            <div class="sh-grab"></div>
+
+            <header class="sh-top">
+              <div>
+                <b dir="ltr">#{{ o.order_no }}</b>
+                <span class="cv-chip" [attr.data-s]="o.status">
+                  <i aria-hidden="true"></i>
+                  {{ label(o.status) }}
+                </span>
+              </div>
+              <button type="button" class="sh-x" (click)="close()" aria-label="قفل">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </header>
+
+            <div class="sh-body">
+              <div class="sh-cust">
+                <b>{{ o.customer_name }}</b>
+                <a dir="ltr" [href]="'tel:' + o.phone">{{ o.phone }}</a>
+                <p class="sh-addr">{{ o.address }}</p>
+              </div>
+
+              @if (o.lat && o.lng) {
+                <div class="sh-map">
+                  <iframe
+                    #mapFrame
+                    title="موقع العميل"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+                <a class="sh-map-btn wide" [href]="maps(o)" target="_blank" rel="noopener"
+                  >افتح في الخرائط</a
+                >
+              }
+
+              <div class="sh-contact">
+                <a class="sh-call" [href]="'tel:' + o.phone">اتصال</a>
+                <a class="sh-wa" [href]="wa(o.phone)" target="_blank" rel="noopener">واتساب</a>
+              </div>
+
+              <div class="sh-deliver">
+                <div class="sh-deliver-h">
+                  <b>التوصيل</b>
+                </div>
+                @if (o.status !== 'done' && o.status !== 'canceled') {
+                  <div class="sh-couriers">
+                    @for (c of couriers(); track c.id) {
+                      <button
+                        type="button"
+                        class="sh-cour"
+                        [class.on]="o.courier_id === c.id"
+                        [disabled]="busy() === o.id"
+                        (click)="assign(o, c.id)"
+                      >
+                        <b>{{ c.name }}</b>
+                        <em>{{ busyOf(c.id) ? 'مشغول · ' + busyOf(c.id) : 'فاضي' }}</em>
+                      </button>
+                    }
+                    @if (!couriers().length) {
+                      <span class="sh-none">مفيش دليفري متسجلين لسه.</span>
+                    }
+                  </div>
+                }
+              </div>
+
+            </div>
+
+            <div class="sh-foot">
+              <div class="sh-total">
+                <span>{{ pay(o.payment_method) }}</span>
+                <b>{{ price(o.total) }}</b>
+              </div>
+
+              <div class="cs2-acts">
+                @if (o.status === 'pending_payment') {
+                  <button
+                    type="button"
+                    class="cs2-btn"
+                    [disabled]="busy() === o.id"
+                    (click)="approve(o)"
+                  >
+                    تأكيد الدفع
+                  </button>
+                  <button
+                    type="button"
+                    class="cs2-btn ghost"
+                    [disabled]="busy() === o.id"
+                    (click)="reject(o)"
+                  >
+                    رفض
+                  </button>
+                } @else if (o.status === 'new') {
+                  <button
+                    type="button"
+                    class="cs2-btn"
+                    [disabled]="busy() === o.id"
+                    (click)="received(o)"
+                  >
+                    استلمت الطلب
+                  </button>
+                } @else {
+                  <span class="cs2-ok">{{
+                    o.status === 'done' ? 'اتسلّم ✓' : 'تم استلام الطلب ✓'
+                  }}</span>
+                }
+              </div>
+            </div>
+          </section>
         }
       </div>
     </div>
@@ -241,18 +391,90 @@ export class CashierPage implements OnDestroy {
   readonly shots = signal<Record<string, string>>({});
   readonly name = signal('');
   readonly live = signal(false);
+  readonly couriers = signal<Courier[]>([]);
+  readonly courierBusy = signal<Record<string, number>>({});
   price = egp;
   num = n;
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private chan: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
 
+  readonly sel = signal<Row | null>(null);
+  readonly tab = signal<'in' | 'out'>('in');
+  readonly q = signal('');
   readonly pending = computed(() => this.rows().filter((r) => r.status === 'pending_payment'));
-  readonly waiting = computed(() => this.rows().filter((r) => r.status === 'new'));
+  readonly waiting = computed(() =>
+    this.rows().filter((r) => r.status === 'new' || r.status === 'pending_payment'),
+  );
+  readonly finished = computed(() =>
+    this.rows().filter((r) => r.status === 'confirmed' || r.status === 'done'),
+  );
+  readonly inCount = computed(() => this.waiting().length);
+  readonly outCount = computed(() => this.finished().length);
+  readonly list = computed(() => {
+    const base = this.tab() === 'in' ? this.waiting() : this.finished();
+    const t = this.q().trim().replace(/^#/, '').toLowerCase();
+    if (!t) return base;
+    return base.filter(
+      (r) =>
+        r.order_no.toLowerCase().includes(t) ||
+        (r.customer_name || '').toLowerCase().includes(t) ||
+        (r.phone || '').includes(t),
+    );
+  });
+
+  label(s: string): string {
+    const m: Record<string, string> = {
+      pending_payment: 'مستني تأكيد الدفع',
+      new: 'جديد',
+      confirmed: 'تم الاستلام',
+      preparing: 'بيتجهز',
+      on_the_way: 'في الطريق',
+      done: 'تم التسليم',
+      canceled: 'ملغي',
+    };
+    return m[s] ?? s;
+  }
   readonly taken = computed(() => this.rows().filter((r) => r.status === 'confirmed'));
+
+  private readonly mapFrame = viewChild<ElementRef<HTMLIFrameElement>>('mapFrame');
 
   constructor() {
     void this.boot();
+    effect(() => {
+      const el = this.mapFrame()?.nativeElement;
+      const o = this.sel();
+      if (!el) return;
+      if (o && o.lat && o.lng) el.setAttribute('src', this.mapSrc(o));
+      else el.removeAttribute('src');
+    });
+  }
+
+  open(o: Row) {
+    this.sel.set(o);
+  }
+
+  close() {
+    this.sel.set(null);
+  }
+
+  maps(o: Row): string {
+    if (o.lat && o.lng)
+      return `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}`;
+  }
+
+  mapSrc(o: Row): string {
+    if (!o.lat || !o.lng) return '';
+    const d = 0.004;
+    const box = [o.lng - d, o.lat - d, o.lng + d, o.lat + d].map((v) => v.toFixed(6)).join(',');
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${box}&layer=mapnik&marker=${o.lat},${o.lng}`;
+  }
+
+  wa(phone: string): string {
+    const digits = String(phone || '').replace(/\D/g, '');
+    const intl = digits.startsWith('0') ? '2' + digits : digits;
+    return `https://wa.me/${intl}`;
   }
 
   ngOnDestroy() {
@@ -285,13 +507,62 @@ export class CashierPage implements OnDestroy {
     const { data } = await supabase
       .from('orders')
       .select(
-        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at',
+        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at,courier_id',
       )
-      .in('status', ['pending_payment', 'new', 'confirmed'])
+      .in('status', ['pending_payment', 'new', 'confirmed', 'done'])
       .order('created_at', { ascending: true })
       .limit(40);
     this.rows.set((data ?? []) as Row[]);
     void this.loadShots();
+    void this.loadCouriers();
+  }
+
+  /** الدليفري وحالتهم: مين فاضي ومين في مشوار، عشان الكاشير يسند بسرعة */
+  private async loadCouriers() {
+    if (!supabase) return;
+    const c = await supabase.from('couriers').select('id,name').eq('is_active', true);
+    this.couriers.set((c.data ?? []) as Courier[]);
+    const b = await supabase
+      .from('orders')
+      .select('courier_id')
+      .in('status', ['confirmed', 'preparing', 'on_the_way'])
+      .not('courier_id', 'is', null)
+      .limit(500);
+    const counts: Record<string, number> = {};
+    for (const r of (b.data ?? []) as { courier_id: string }[]) {
+      counts[r.courier_id] = (counts[r.courier_id] || 0) + 1;
+    }
+    this.courierBusy.set(counts);
+  }
+
+  courierName(id?: string | null): string {
+    if (!id) return '';
+    return this.couriers().find((c) => c.id === id)?.name ?? '';
+  }
+
+  busyOf(id: string): number {
+    return this.courierBusy()[id] || 0;
+  }
+
+  /** إسناد أو تحويل الطلب لدليفري — الكاشير مسموح له بالإسناد */
+  async assign(o: Row, courierId: string | null) {
+    if (!supabase || this.busy()) return;
+    this.busy.set(o.id);
+    const { error } = await supabase
+      .from('orders')
+      .update({ courier_id: courierId, assigned_at: new Date().toISOString() })
+      .eq('id', o.id);
+    this.busy.set(null);
+    if (error) {
+      this.say('مقدرناش نسند الطلب، جرّب تاني');
+      return;
+    }
+    const patch = (r: Row) => (r.id === o.id ? { ...r, courier_id: courierId } : r);
+    this.rows.set(this.rows().map(patch));
+    const cur = this.sel();
+    if (cur && cur.id === o.id) this.sel.set({ ...cur, courier_id: courierId });
+    this.say(courierId ? 'تم إسناد الطلب للدليفري' : 'اتشال الإسناد');
+    void this.loadCouriers();
   }
 
   /** لينك مؤقت لصورة الإيصال (الباكت خاص) */
@@ -398,6 +669,6 @@ export class CashierPage implements OnDestroy {
 
   async out() {
     await this.auth.logout();
-    this.router.navigateByUrl('/admin/login');
+    this.router.navigateByUrl('/cashier/login');
   }
 }

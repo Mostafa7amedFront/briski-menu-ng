@@ -37,7 +37,7 @@ import { egp, n, pl } from '../core/format';
       <div class="lst-list">
         @for (p of list(); track p.id) {
           <article class="lst-item">
-            <div class="lst-row">
+            <a class="lst-row" [routerLink]="['/admin/products', p.id]">
               <span class="lst-thumb" [class.ph]="!p.image_url">
                 <img [src]="p.image_url || 'img/placeholder.jpg'" [alt]="p.name" />
               </span>
@@ -49,14 +49,14 @@ import { egp, n, pl } from '../core/format';
                 <b class="lst-total">{{ price(p.price) }}</b>
                 @if (!p.is_available) { <span class="lst-chip" data-s="canceled">متوقف</span> }
               </span>
-            </div>
+            </a>
             <div class="lst-foot">
-              <a class="lst-act-i" [routerLink]="['/admin/products', p.id]">تعديل</a>
+              <a class="lst-act-i ico" [routerLink]="['/admin/products', p.id]" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></a>
               @if (confirmId() === p.id) {
                 <button class="lst-act-i danger" type="button" (click)="del(p.id, p.name)">تأكيد الحذف</button>
                 <button class="lst-act-i" type="button" (click)="confirmId.set('')">إلغاء</button>
               } @else {
-                <button class="lst-act-i danger" type="button" (click)="confirmId.set(p.id)">حذف</button>
+                <button class="lst-act-i danger ico" type="button" (click)="confirmId.set(p.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
               }
             </div>
           </article>

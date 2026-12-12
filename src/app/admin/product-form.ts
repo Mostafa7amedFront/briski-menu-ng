@@ -21,7 +21,7 @@ import { Toast } from '../core/toast';
       <form class="adm-form" (ngSubmit)="save()">
         <div class="adm-form-main">
           <section class="adm-card">
-            <div class="adm-card-h"><h2>بيانات المنتج</h2></div>
+            <div class="adm-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8" /></svg>بيانات المنتج</h2></div>
 
             <label class="adm-fld">
               <span>اسم المنتج *</span>
@@ -70,7 +70,7 @@ import { Toast } from '../core/toast';
 
         <aside class="adm-form-side">
           <section class="adm-card">
-            <div class="adm-card-h"><h2>صورة المنتج</h2></div>
+            <div class="adm-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 17l5-5 4 4 3-3 4 4" /></svg>صورة المنتج</h2></div>
 
             <div
               class="adm-up"
@@ -83,6 +83,7 @@ import { Toast } from '../core/toast';
               @if (image()) {
                 <img [src]="image()!" alt="صورة المنتج" />
                 <span class="adm-up-x">تغيير الصورة</span>
+                <button class="img-x up" type="button" (click)="$event.stopPropagation(); image.set('')" aria-label="شيل الصورة" title="شيل الصورة"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg></button>
               } @else {
                 <div class="adm-up-ph">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
@@ -96,9 +97,6 @@ import { Toast } from '../core/toast';
 
             <div class="adm-up-btns">
               <button type="button" class="adm-btn sm ghost" (click)="file.click()">اختار صورة</button>
-              @if (image()) {
-                <button type="button" class="adm-btn sm ghost danger" (click)="image.set('')">شيل الصورة</button>
-              }
             </div>
 
             @if (upErr()) { <div class="adm-err">{{ upErr() }}</div> }

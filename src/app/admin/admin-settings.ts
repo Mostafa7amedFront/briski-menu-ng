@@ -21,7 +21,7 @@ import { n } from '../core/format';
       <div class="ds-stack">
         <!-- طباعة المنيو -->
         <section class="ds-card">
-          <div class="ds-card-h"><h2>طباعة المنيو</h2></div>
+          <div class="ds-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" /></svg>طباعة المنيو</h2></div>
           <p class="adm-muted" style="margin:0 0 10px">منيو A4 جاهز للطباعة، فيه كود QR بيوصل للموقع. بيتصدّر PDF أو صورة PNG.</p>
           <div class="ds-acts" style="padding:0">
             <a class="ds-btn primary sm" routerLink="/admin/menu-print">طباعة المنيو</a>
@@ -30,7 +30,7 @@ import { n } from '../core/format';
 
         <!-- بيانات المطعم -->
         <section class="ds-card">
-          <div class="ds-card-h"><h2>بيانات المطعم</h2></div>
+          <div class="ds-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v11H4zM3 9l2-5h14l2 5M9 20v-6h6v6" /></svg>بيانات المطعم</h2></div>
           <div class="ds-grid2">
             <label class="ds-field"><span>الاسم</span>
               <input class="ds-in" [value]="name()" (input)="name.set(val($event))" />
@@ -51,7 +51,7 @@ import { n } from '../core/format';
         <!-- الفروع -->
         <section class="ds-card">
           <div class="ds-card-h">
-            <h2>الفروع</h2>
+            <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /></svg>الفروع</h2>
             <button class="ds-btn sm" type="button" (click)="newBranch.set(!newBranch())">+ فرع جديد</button>
           </div>
 
@@ -115,7 +115,7 @@ import { n } from '../core/format';
                 </div>
                 <div class="ds-acts">
                   <a class="ds-btn sm" target="_blank" rel="noopener" [href]="b.lat && b.lng ? 'https://www.google.com/maps/search/?api=1&query=' + b.lat + ',' + b.lng : 'https://maps.google.com/?q=' + enc(b.address)">الخريطة</a>
-                  <button class="ds-btn sm" type="button" (click)="edit(b)">تعديل</button>
+                  <button class="ds-btn sm ico" type="button" (click)="edit(b)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
                   @if (!b.is_primary) {
                     <button class="ds-btn sm" type="button" (click)="makePrimary(b)">خليه الأساسي</button>
                   }
@@ -123,7 +123,7 @@ import { n } from '../core/format';
                     <button class="ds-btn sm danger" type="button" (click)="delBranch(b)">تأكيد الحذف</button>
                     <button class="ds-btn sm" type="button" (click)="confirmId.set('')">إلغاء</button>
                   } @else {
-                    <button class="ds-btn sm danger" type="button" (click)="confirmId.set(b.id)">حذف</button>
+                    <button class="ds-btn sm danger ico" type="button" (click)="confirmId.set(b.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
                   }
                 </div>
               }
@@ -136,7 +136,7 @@ import { n } from '../core/format';
 
         <!-- الأرقام -->
         <section class="ds-card">
-          <div class="ds-card-h"><h2>أرقام التليفون</h2></div>
+          <div class="ds-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.5h2.2l1.5 3.7-1.9 1.4a12.3 12.3 0 0 0 5.5 5.5l1.4-1.9 3.7 1.5v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" /></svg>أرقام التليفون</h2></div>
           <div class="ds-form">
             <div class="ds-grid2">
               <label class="ds-field"><span>الرقم</span>
@@ -155,7 +155,7 @@ import { n } from '../core/format';
             <div class="ph-row">
               <div class="ph-top">
                 <b class="ph-num" dir="ltr">{{ p.phone }}</b>
-                <button class="ds-btn sm danger" type="button" (click)="delPhone(p.id)">حذف</button>
+                <button class="ds-btn sm danger ico" type="button" (click)="delPhone(p.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
               </div>
               <input
                 class="adm-input ph-label"
@@ -192,7 +192,7 @@ import { n } from '../core/format';
 
         <!-- السوشيال -->
         <section class="ds-card">
-          <div class="ds-card-h"><h2>السوشيال ميديا</h2></div>
+          <div class="ds-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5a2.5 2.5 0 1 0 0 0zM6 12a2.5 2.5 0 1 0 0 0zM18 18.5a2.5 2.5 0 1 0 0 0zM8.2 10.9l7.6-4.3M8.2 13.1l7.6 4.3" /></svg>السوشيال ميديا</h2></div>
           @for (s of socialRows; track s.key) {
             <label class="ds-field"><span>{{ s.label }}</span>
               <input class="ds-in" dir="ltr" [value]="socialValue(s.key)" (input)="setSocial(s.key, val($event))" [placeholder]="s.ph" />

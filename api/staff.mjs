@@ -33,6 +33,19 @@ async function sb(path, opts = {}) {
   return { ok: r.ok, status: r.status, data };
 }
 
+/** بيدور على مستخدم Auth موجود بنفس الإيميل (عشان لو الحساب متعمل قبل كده نربطه بدل ما نفشل). */
+async function findUserByEmail(email) {
+  const target = String(email || '').toLowerCase();
+  for (let page = 1; page <= 10; page++) {
+    const r = await sb(`/auth/v1/admin/users?page=${page}&per_page=200`);
+    const list = Array.isArray(r.data?.users) ? r.data.users : [];
+    const hit = list.find((u) => String(u.email || '').toLowerCase() === target);
+    if (hit) return hit;
+    if (list.length < 200) break;
+  }
+  return null;
+}
+
 /** إيميل الحساب: اللي المستخدم كتبه، أو موبايل@briski.eg لو الإدخال أرقام. */
 function emailFor(input, phone) {
   const v = String(input || '').trim();
@@ -98,10 +111,19 @@ export default async function handler(req, res) {
       body: JSON.stringify({ email, password, email_confirm: true }),
     });
     if (!created.ok) {
-      const msg = created.data?.msg || created.data?.message || 'مقدرناش نعمل الحساب';
-      return json(res, 400, { error: 'auth_user', message: msg });
+      // الحساب موجود قبل كده (محاولة قديمة أو كورير بنفس الإيميل): بنستخدمه بدل ما نفشل
+      const existing = await findUserByEmail(email);
+      if (!existing) {
+        const msg = created.data?.msg || created.data?.message || 'مقدرناش نعمل الحساب';
+        return json(res, 400, { error: 'auth_user', message: msg });
+      }
+      userId = existing.id;
+      if (password.length >= 6) {
+        await sb(`/auth/v1/admin/users/${userId}`, { method: 'PUT', body: JSON.stringify({ password }) });
+      }
+    } else {
+      userId = created.data?.id || null;
     }
-    userId = created.data?.id || null;
   } else if (password.length >= 6 && userId) {
     await sb(`/auth/v1/admin/users/${userId}`, { method: 'PUT', body: JSON.stringify({ password }) });
   }

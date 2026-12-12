@@ -10,14 +10,14 @@ import { AdminAuth } from './admin-auth';
     <div class="lg">
       <header class="lg-top">
         <div class="lg-logo"><img src="img/logo.jpg" alt="بريسكي" /></div>
-        <h1>لوحة تحكم بريسكي</h1>
-        <p>المنيو والأقسام والطلبات في مكان واحد</p>
+        <h1>{{ head() }}</h1>
+        <p>{{ sub() }}</p>
       </header>
 
       <main class="lg-body">
         <form class="lg-card" (ngSubmit)="go()">
-          <h2>تسجيل الدخول</h2>
-          <p class="lg-sub">ادخل بحساب المطعم عشان تكمل</p>
+          <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l4 4-4 4M14 12H4" /></svg>تسجيل الدخول</h2>
+          <p class="lg-sub">ادخل بحساب {{ name(want()) }} عشان تكمل</p>
 
           <label class="lg-fld">
             <span>الإيميل</span>
@@ -70,21 +70,63 @@ export class AdminLogin {
   readonly auth = inject(AdminAuth);
   private readonly router = inject(Router);
 
+  readonly head = signal('لوحة تحكم بريسكي');
+  readonly sub = signal('المنيو والأقسام والطلبات في مكان واحد');
   readonly email = signal('');
   readonly pass = signal('');
   readonly show = signal(false);
   readonly err = signal('');
   readonly busy = signal(false);
 
+  /** الدور اللي الصفحة دي بتقبله: كل تطبيق ليه صفحة دخول بتاعته */
+  private want(): 'admin' | 'cashier' | 'courier' {
+    const r = document.documentElement.getAttribute('data-role');
+    return r === 'cashier' ? 'cashier' : r === 'courier' ? 'courier' : 'admin';
+  }
+
+  private name(role: string | null): string {
+    return role === 'cashier' ? 'كاشير' : role === 'courier' ? 'دليفري' : role === 'admin' ? 'أدمن' : 'بدون دور';
+  }
+
+  constructor() {
+    const w = this.want();
+    if (w === 'cashier') {
+      this.head.set('شاشة الكاشير');
+      this.sub.set('دخول الكاشير بس — طلبات العملاء والدفع');
+    } else if (w === 'courier') {
+      this.head.set('شاشة الدليفري');
+      this.sub.set('دخول الدليفري بس — طلباتك في الطريق');
+    } else {
+      this.head.set('لوحة تحكم بريسكي');
+      this.sub.set('دخول الإدارة بس — المنيو والطلبات والتقارير');
+    }
+  }
+
   async go() {
     this.err.set('');
     this.busy.set(true);
     const e = await this.auth.login(this.email(), this.pass());
-    this.busy.set(false);
     if (e) {
+      this.busy.set(false);
       this.err.set(e);
       return;
     }
-    this.router.navigateByUrl(this.auth.homeFor(this.auth.role()));
+    const got = this.auth.role();
+    const want = this.want();
+    // قفل الدور: الحساب لازم يكون من نفس دور الصفحة، وبنفصل الجلسة فورًا لو مش كده
+    if (got !== want) {
+      await this.auth.logout();
+      this.busy.set(false);
+      this.err.set(
+        got
+          ? `الحساب ده حساب ${this.name(got)}، مش حساب ${this.name(want)}. ادخل من صفحة ${this.name(want)}.`
+          : 'الحساب ده مش مربوط بأي دور. اطلب من الأدمن يفعّله الأول.',
+      );
+      return;
+    }
+    this.busy.set(false);
+    // replaceUrl: the login screen must not stay in history, otherwise a back
+    // press lands a signed-in user back on the login form
+    this.router.navigateByUrl(this.auth.homeFor(got), { replaceUrl: true });
   }
 }

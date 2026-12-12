@@ -113,6 +113,7 @@ function spikes(teeth = 26, outer = 50, inner = 41): string {
           </div>
           </div>
         }
+        @if (offers().length) {
         <div class="mp-slot" [style.height.px]="1123 * scale()">
           <div class="mp-page mp-offers" [class.mp-burg]="theme() === 'burg'" [style.transform]="'scale(' + scale() + ')'">
             <div class="mp-card">
@@ -125,7 +126,7 @@ function spikes(teeth = 26, outer = 50, inner = 41): string {
               </header>
 
               <div class="mp-offers-list">
-                @for (o of offers; track o.name) {
+                @for (o of offers(); track o.name) {
                   <section class="mp-offer">
                     <div class="mp-badge mp-offer-badge">
                       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon
@@ -164,6 +165,7 @@ function spikes(teeth = 26, outer = 50, inner = 41): string {
             </div>
           </div>
         </div>
+        }
       </div>
     </div>
   `,
@@ -175,12 +177,19 @@ export class AdminMenuPrint {
   price = egp;
   num = n;
   readonly lastExport = signal<'pdf' | 'png' | null>(null);
-  /** صفحة العروض في آخر المنيو — بنفس صياغة المطعم. */
-  readonly offers = [
-    { name: 'عرض السولو', price: 140, contents: 'كفتة + شيش + طحينة + ويسكي حلال + بيد حلال' },
-    { name: 'عرض الأكيل', price: 190, contents: 'كفتة + سجق مشوي + كبدة اسكندراني + طحينة + ويسكي حلال + بيد حلال' },
-    { name: 'عرض التوبرز', price: 220, contents: 'حواوشي سادة + حواوشي سجق كبدة + 2 ويسكي حلال + 2 بيد حلال' },
-  ];
+  /** صفحة العروض في آخر المنيو — من جدول العروض نفسه، مش قايمة مكتوبة في الكود. */
+  readonly offers = computed(() =>
+    this.store.activeOffers().map((o) => ({
+      name: o.title,
+      price: o.price,
+      contents:
+        (o.items ?? [])
+          .map((it) => (it.q > 1 ? `${n(it.q)} ${it.name}` : it.name))
+          .join(' + ') ||
+        o.desc ||
+        '',
+    })),
+  );
   readonly spikePts = spikes();
   readonly busy = signal<'' | 'pdf' | 'png'>('');
   readonly scale = signal(1);

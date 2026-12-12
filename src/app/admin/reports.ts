@@ -75,7 +75,7 @@ type Method = { kind: string; label: string; icon: string; count: number; total:
 
         <section class="ds-card rep-pay">
           <div class="ds-card-h">
-            <h2>طرق الدفع</h2>
+            <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3zM3 11h18" /></svg>طرق الدفع</h2>
             <span class="rep-pay-h">{{ price(s().sales) }}</span>
           </div>
 
@@ -108,7 +108,7 @@ type Method = { kind: string; label: string; icon: string; count: number; total:
 
         <section class="ds-card">
           <div class="ds-card-h">
-            <h2>طلبات الفترة</h2>
+            <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7" /></svg>طلبات الفترة</h2>
             <span class="rep-pay-h">{{ cnt(s().orders) }}</span>
           </div>
           @for (o of rows(); track o.id) {

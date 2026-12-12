@@ -37,7 +37,7 @@ import { waHref } from '../core/phone';
         </div>
 
         <section class="ds-card">
-          <div class="ds-card-h"><h2>طلباته</h2></div>
+          <div class="ds-card-h"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg>طلباته</h2></div>
           @for (o of orders(); track o.id) {
             <a class="cust-ord" [routerLink]="['/admin/orders', o.id]">
               <div class="cust-ord-h">

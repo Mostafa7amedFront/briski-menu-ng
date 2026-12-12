@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { AdminConfig, Coupon } from './admin-config';
 import { n } from '../core/format';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-admin-coupons',
-  imports: [],
+  imports: [RouterLink],
   template: `
     <div class="adm-page">
       <div class="adm-head">
@@ -12,7 +13,7 @@ import { n } from '../core/format';
           <h1>كوبونات الخصم</h1>
           <p class="adm-sub">اعمل كود خصم، حدد نوعه وقيمته وعدد مرات الاستخدام، والعميل يكتبه في صفحة الدفع.</p>
         </div>
-        <button class="adm-btn primary" type="button" (click)="startNew()">+ كوبون جديد</button>
+        <div class="lst-acts"><a class="adm-btn ghost" routerLink="/admin/coupon-cards">تصميمات الكوبون</a><button class="adm-btn primary" type="button" (click)="startNew()">+ كوبون جديد</button></div>
       </div>
 
       @if (cfg.error()) { <div class="adm-err">{{ cfg.error() }}</div> }
@@ -79,13 +80,13 @@ import { n } from '../core/format';
             </div>
             <div class="lst-foot">
               <button class="lst-act-i" type="button" (click)="copy(c.code)">{{ copied() === c.code ? 'اتنسخ ✓' : 'نسخ الكود' }}</button>
-              <button class="lst-act-i" type="button" (click)="edit(c)">تعديل</button>
+              <button class="lst-act-i ico" type="button" (click)="edit(c)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
               <button class="lst-act-i" type="button" (click)="toggle(c)">{{ c.active ? 'إيقاف' : 'تشغيل' }}</button>
               @if (confirmId() === c.id) {
                 <button class="lst-act-i danger" type="button" (click)="del(c)">تأكيد الحذف</button>
                 <button class="lst-act-i" type="button" (click)="confirmId.set('')">إلغاء</button>
               } @else {
-                <button class="lst-act-i danger" type="button" (click)="confirmId.set(c.id)">حذف</button>
+                <button class="lst-act-i danger ico" type="button" (click)="confirmId.set(c.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
               }
             </div>
           </article>

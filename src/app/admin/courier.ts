@@ -1,3 +1,4 @@
+import { bounceToLogin, hasStoredSession, isAuthDead, stillSignedIn } from '../core/session';
 import {
   Component,
   ElementRef,
@@ -31,7 +32,7 @@ type Job = {
   lng?: number | null;
 };
 
-/** خطوات الطلب بالترتيب اللي الكورير بيمشي فيه */
+/** خطوات الطلب بالترتيب اللي الدليفري بيمشي فيه */
 const STEPS = [
   { id: 'confirmed', t: 'استلمت' },
   { id: 'on_the_way', t: 'في الطريق' },
@@ -58,6 +59,9 @@ const STEPS = [
             <em dir="ltr">{{ phoneMe() }}</em>
           }
         </div>
+        <a class="drv-me-btn" routerLink="/courier/profile" aria-label="حسابي" title="حسابي">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
+        </a>
         <button type="button" class="drv-out" (click)="out()">خروج</button>
       </header>
 
@@ -174,7 +178,7 @@ const STEPS = [
           </div>
 
           <div class="cv-foot">
-            <span class="cv-pay">{{ pay(o.payment_method) }}</span>
+            <span class="cv-pay" [attr.data-p]="o.payment_method">{{ pay(o.payment_method) }}</span>
             <span class="cv-open">
               التفاصيل والموقع
               <svg
@@ -319,6 +323,9 @@ const STEPS = [
               >
             }
           </div>
+        </div>
+
+        <div class="sh-foot">
           <div class="sh-total">
             <span>{{ pay(o.payment_method) }}</span>
             <b>{{ price(o.total) }}</b>
@@ -452,9 +459,9 @@ export class CourierPage implements OnDestroy {
     this.timer = setInterval(() => void this.load(), 30000);
   }
 
-  async load() {
+  async load(): Promise<void> {
     if (!supabase) return;
-    // كل كورير بيشوف الطلبات المسندة له هو بس
+    // كل دليفري بيشوف الطلبات المسندة له هو بس
     const me = await supabase.from('couriers').select('id,phone').maybeSingle();
     const myId = (me.data?.id as string) ?? '';
     if (me.data?.phone) this.phoneMe.set(me.data.phone as string);
@@ -465,12 +472,20 @@ export class CourierPage implements OnDestroy {
       this.jobs.set([]);
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('orders')
       .select('*')
       .eq('courier_id', myId)
       .order('created_at', { ascending: false })
       .limit(80);
+    if (isAuthDead(error)) {
+      if (await stillSignedIn(supabase)) {
+        await this.load();
+        return;
+      }
+      if (hasStoredSession()) bounceToLogin('/courier/login');
+      return;
+    }
     this.jobs.set((data ?? []) as Job[]);
     // لو الشيت مفتوح، بنحدّث بياناته من القايمة الجديدة
     const open = this.sel();
@@ -643,6 +658,6 @@ export class CourierPage implements OnDestroy {
 
   async out() {
     await this.auth.logout();
-    this.router.navigateByUrl('/admin/login');
+    this.router.navigateByUrl('/courier/login');
   }
 }

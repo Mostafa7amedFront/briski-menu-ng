@@ -31,14 +31,14 @@ type Row = {
           <h1>الدليفري</h1>
           <p class="adm-sub">{{ n(rows().length) }} حساب · الحالة الحية بتتحسب من طلباتهم</p>
         </div>
-        <button class="adm-btn primary sm" type="button" (click)="openNew()">+ كورير جديد</button>
+        <button class="adm-btn primary sm" type="button" (click)="openNew()">+ دليفري جديد</button>
       </div>
 
       @if (msg()) { <p class="ds-err">{{ msg() }}</p> }
 
       @if (form()) {
         <section class="ds-card" style="padding:14px;display:grid;gap:9px">
-          <b style="font-size:13.5px">{{ editing() ? 'تعديل كورير' : 'كورير جديد' }}</b>
+          <b style="font-size:13.5px">{{ editing() ? 'تعديل دليفري' : 'دليفري جديد' }}</b>
           <input class="adm-input" placeholder="الاسم" [value]="name()" (input)="name.set(val($event))" />
           <input class="adm-input" placeholder="الموبايل (01xxxxxxxxx)" dir="ltr" [value]="phone()" (input)="phone.set(val($event))" />
           <input class="adm-input" placeholder="الإيميل اللي هيتعمله (أو اكتبه من الموبايل)" dir="ltr" [value]="email()" (input)="email.set(val($event))" />
@@ -52,7 +52,7 @@ type Row = {
       }
 
       @for (r of rows(); track r.id) {
-        <article class="cc" [routerLink]="['/admin/delivery', r.id]">
+        <article class="cc row-cc" [routerLink]="['/admin/delivery', r.id]">
           <div class="cc-top">
             <span class="cc-av">{{ r.name.charAt(0) }}</span>
             <span class="cc-id">
@@ -60,11 +60,13 @@ type Row = {
               <em dir="ltr">{{ r.phone }} · {{ r.email }}</em>
             </span>
           </div>
-          <div class="cc-nums">
-            <div><span>الطلبات</span><b>{{ n(r.orders_total || 0) }}</b></div>
-            <div><span>اتسلّم</span><b>{{ n(r.delivered || 0) }}</b></div>
-            <div><span>كاش محصّل</span><b>{{ price(r.cod_collected || 0) }}</b></div>
-          </div>
+          @if ((r.orders_total || 0) + (r.delivered || 0) + (r.cod_collected || 0) > 0) {
+            <div class="cc-nums">
+              <div><span>الطلبات</span><b>{{ n(r.orders_total || 0) }}</b></div>
+              <div><span>اتسلّم</span><b>{{ n(r.delivered || 0) }}</b></div>
+              <div><span>كاش محصّل</span><b>{{ price(r.cod_collected || 0) }}</b></div>
+            </div>
+          }
           <div class="cc-foot">
             <span class="qa-row">
               <a class="qa-btn" [href]="'tel:' + r.phone" aria-label="اتصال" (click)="$event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6.6 3.5h2.2l1.5 3.7-1.9 1.4a12.3 12.3 0 0 0 5.5 5.5l1.4-1.9 3.7 1.5v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" /></svg><span>اتصال</span></a>
@@ -75,19 +77,19 @@ type Row = {
             </span>
           </div>
           <div class="cc-foot">
-            <button class="qa-btn" type="button" (click)="$event.stopPropagation(); edit(r)">تعديل</button>
+            <button class="qa-btn ico" type="button" (click)="$event.stopPropagation(); edit(r)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
             @if (confirmId() === r.id) {
               <button class="qa-btn danger" type="button" (click)="$event.stopPropagation(); del(r)">تأكيد الحذف</button>
               <button class="qa-btn" type="button" (click)="$event.stopPropagation(); confirmId.set('')">إلغاء</button>
             } @else {
-              <button class="qa-btn danger" type="button" (click)="$event.stopPropagation(); confirmId.set(r.id)">حذف</button>
+              <button class="qa-btn danger ico" type="button" (click)="$event.stopPropagation(); confirmId.set(r.id)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
             }
           </div>
         </article>
       }
 
       @if (!rows().length) {
-        <div class="cust-empty"><b>مفيش كوريرز لسه</b><span>اعمل أول حساب من «+ كورير جديد».</span></div>
+        <div class="cust-empty"><b>مفيش دليفري لسه</b><span>اعمل أول حساب من «+ دليفري جديد».</span></div>
       }
     </div>
   `,

@@ -19,7 +19,7 @@ const SEEN_KEY = 'briski-admin-seen';
         </a>
 
         <nav class="adm-nav">
-          @for (l of links; track l.to) {
+          @for (l of sideLinks; track l.to) {
             <a [routerLink]="l.to" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: l.exact }">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path [attr.d]="l.icon" /></svg>
               <span>{{ l.t }}</span>
@@ -44,6 +44,10 @@ const SEEN_KEY = 'briski-admin-seen';
           <b class="adm-top-t">لوحة التحكم</b>
 
           <div class="adm-top-actions">
+            <a class="adm-top-me" routerLink="/admin/profile" aria-label="حسابي" title="حسابي">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
+              <span>حسابي</span>
+            </a>
             <a class="adm-top-ic" href="/" target="_blank" rel="noopener" aria-label="الموقع" title="افتح الموقع">
               <img src="img/icons/site.svg" alt="" />
             </a>
@@ -81,6 +85,23 @@ export class AdminShell implements OnDestroy {
   price = egp;
 
   private readonly seen = signal<number>(Number(localStorage.getItem(SEEN_KEY) || 0) || Date.now());
+
+  /** الشريط الجانبي على الديسكتوب: كل الأقسام مفتوحة، مفيش «المزيد» */
+  readonly sideLinks = [
+    { to: '/admin', t: 'الرئيسية', exact: true, icon: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z' },
+    { to: '/admin/orders', t: 'الطلبات', exact: false, icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
+    { to: '/admin/delivery', t: 'الدليفري', exact: false, icon: 'M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' },
+    { to: '/admin/cashiers', t: 'الكاشير', exact: false, icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
+    { to: '/admin/products', t: 'المنتجات', exact: false, icon: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
+    { to: '/admin/categories', t: 'الأقسام', exact: false, icon: 'M20.6 13.4L12 22l-9-9V4h9z' },
+    { to: '/admin/offers', t: 'العروض', exact: false, icon: 'M20.6 13.4L12 22l-9-9V4h9z' },
+    { to: '/admin/payments', t: 'طرق الدفع', exact: false, icon: 'M3 7h18v10H3zM3 11h18' },
+    { to: '/admin/coupons', t: 'الكوبونات', exact: false, icon: 'M4 9h16v6H4zM9 9v6M15 9v6' },
+    { to: '/admin/reports', t: 'التقارير', exact: false, icon: 'M5 20V9M12 20V4M19 20v-7' },
+    { to: '/admin/customers', t: 'العملاء', exact: false, icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
+    { to: '/admin/notifications', t: 'الإشعارات', exact: false, icon: 'M12 4a5 5 0 0 0-5 5v4l-2 3h14l-2-3V9a5 5 0 0 0-5-5zM10 19a2 2 0 0 0 4 0' },
+    { to: '/admin/settings', t: 'الإعدادات', exact: false, icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-3-2 1-2-1-1-2h-4l-1 2-2 1-2-1-2 3 2 1v2l-2 1 2 3 2-1 2 1 1 2h4l1-2 2-1 2 1 2-3-2-1z' },
+  ];
 
   readonly links = [
     { to: '/admin', t: 'الرئيسية', exact: true, icon: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z' },

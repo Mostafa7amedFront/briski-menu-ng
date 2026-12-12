@@ -1,3 +1,5 @@
+import { RouterLink } from '@angular/router';
+import { bounceToLogin, hasStoredSession, isAuthDead, stillSignedIn } from '../core/session';
 import { Component, inject, signal } from '@angular/core';
 import { supabase } from '../core/supabase';
 import { egp, n } from '../core/format';
@@ -26,6 +28,10 @@ type Row = {
       <header class="cs-head">
         <b>الطلبات الجاية</b>
         <span>{{ cnt(rows().length) }}</span>
+        <a class="cs-me-btn" routerLink="/cashier/profile" aria-label="حسابي" title="حسابي">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
+          <em>حسابي</em>
+        </a>
       </header>
 
       @if (flash()) { <div class="cr-flash">{{ flash() }}</div> }
@@ -77,14 +83,22 @@ export class AdminCashier {
     void this.load();
   }
 
-  async load() {
+  async load(): Promise<void> {
     if (!supabase) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('orders')
       .select('id,order_no,customer_name,phone,address,total,status,lat,lng,created_at')
       .in('status', ['new', 'confirmed'])
       .order('created_at', { ascending: false })
       .limit(30);
+    if (isAuthDead(error)) {
+      if (await stillSignedIn(supabase)) {
+        await this.load();
+        return;
+      }
+      if (hasStoredSession()) bounceToLogin('/cashier/login');
+      return;
+    }
     this.rows.set((data ?? []) as Row[]);
   }
 

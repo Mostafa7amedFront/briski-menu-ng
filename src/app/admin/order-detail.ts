@@ -135,6 +135,12 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
             </div>
           }
 
+          @if (o.status === 'done') {
+            <div class="ds-card" style="padding:14px">
+              <b style="display:block;margin-bottom:6px">الطلب متسلّم — مقفول</b>
+              <p class="adm-muted">بعد التسليم الطلب للقراءة فقط: مفيش تغيير حالة ولا إعادة إسناد لدليفري تاني.</p>
+            </div>
+          } @else {
           <div class="ds-card" style="padding:14px">
             <b style="display:block;margin-bottom:10px">الدليفري</b>
             @if (o.courier_id) {
@@ -142,14 +148,22 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
             } @else {
               <p class="adm-muted" style="margin-bottom:8px">مش مسند لحد دلوقتي.</p>
             }
-            <div class="lst-acts" style="justify-content:flex-start">
-              <select class="adm-input" [value]="pick()" (change)="pick.set(val($event))" style="max-width:220px">
-                <option value="">اختار كورير</option>
-                @for (c of couriers(); track c.id) {
-                  <option [value]="c.id">{{ c.name }}</option>
-                }
-              </select>
-              <button type="button" class="adm-btn primary sm" [disabled]="busy() || !pick()" (click)="assign(o)">إسناد</button>
+            <div class="sh-couriers">
+              @for (c of couriers(); track c.id) {
+                <button
+                  class="sh-cour"
+                  type="button"
+                  [class.on]="o.courier_id === c.id"
+                  [disabled]="busy()"
+                  (click)="pick.set(c.id); assign(o)"
+                >
+                  <b>{{ c.name }}</b>
+                  <span>{{ o.courier_id === c.id ? 'مسند له' : 'اختاره' }}</span>
+                </button>
+              }
+              @if (!couriers().length) {
+                <span class="sh-none">مفيش دليفري متسجلين لسه.</span>
+              }
             </div>
           </div>
 
@@ -169,6 +183,7 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
               }
             </div>
           </div>
+          }
         </div>
       } @else {
         <div class="lst-empty"><b>الطلب مش موجود</b>ارجع لقائمة الطلبات وافتحه من هناك.</div>
@@ -256,11 +271,12 @@ export class AdminOrderDetail {
   }
 
   async assign(o: AdminOrder) {
+    if (o.status === 'done') return;
     if (!this.data || !this.pick()) return;
     this.busy.set(true);
     const e = await this.data.assignCourier(o.id, this.pick());
     this.busy.set(false);
-    this.toast.show(e || 'اتسند للكورير');
+    this.toast.show(e || 'اتسند للدليفري');
   }
 
   private async loadCouriers() {
@@ -293,7 +309,7 @@ export class AdminOrderDetail {
   }
 
   async setStatus(o: AdminOrder, s: string) {
-    if (s === o.status) return;
+    if (o.status === 'done' || s === o.status) return;
     this.busy.set(true);
     const e = await this.data.setOrderStatus(o.id, s as AdminOrder['status']);
     this.busy.set(false);

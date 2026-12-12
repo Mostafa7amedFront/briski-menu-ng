@@ -130,7 +130,7 @@ export class AdminMore {
     { to: '/admin/products', icon: 'img/icons/units.svg', t: 'المنتجات', s: 'الأصناف والأسعار والصور' },
     { to: '/admin/customers', icon: 'img/icons/customers.svg', t: 'العملاء', s: 'مين طلب وكام مرة' },
     { to: '/admin/notifications', icon: 'img/icons/bell.svg', t: 'الإشعارات', s: 'طلبات جديدة وملاحظات' },
-    { to: '/admin/delivery', icon: 'img/icons/orders.svg', t: 'الدليفري', s: 'حسابات الكوريرز وحالتهم' },
+    { to: '/admin/delivery', icon: 'img/icons/orders.svg', t: 'الدليفري', s: 'حسابات الدليفري وحالتهم' },
     { to: '/admin/cashiers', icon: 'img/icons/cash.svg', t: 'الكاشير', s: 'حسابات الكاشير' },
     { to: '/', icon: 'img/icons/site.svg', t: 'الموقع', s: 'افتح منيو بريسكي زي العميل' },
   ];

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
-import { adminGuard, cashierGuard, courierGuard } from './admin/admin-auth';
+import { adminGuard, cashierGuard, courierGuard, loginGuard } from './admin/admin-auth';
 import { CourierPage } from './admin/courier';
+import { RoleProfile } from './role-profile';
 import { AdminDelivery } from './admin/delivery';
 import { AdminCourierProfile } from './admin/courier-profile';
 import { CashierPage } from './staff/cashier-page';
 import { AdminCashiers } from './admin/cashiers';
+import { AdminCashierProfile } from './admin/cashier-profile';
 import { AdminCategories } from './admin/categories';
 import { AdminOffers } from './admin/offers';
 import { AdminOrderDetail } from './admin/order-detail';
@@ -13,8 +15,10 @@ import { AdminCoupons } from './admin/coupons';
 import { AdminCustomers } from './admin/customers';
 import { AdminCustomer } from './admin/customer-detail';
 import { AdminMenuPrint } from './admin/menu-print';
+import { AdminCouponCards } from './admin/coupon-cards';
 import { AdminInstallPage } from './admin/admin-install';
 import { AdminMore } from './admin/more';
+import { AdminProfile } from './admin/admin-profile';
 import { AdminNotifications } from './admin/notifications';
 import { AdminPayments } from './admin/payments';
 import { AdminSettings } from './admin/admin-settings';
@@ -47,9 +51,11 @@ export const routes: Routes = [
   { path: 'offers', component: OffersPage },
   { path: 'contact', component: ContactPage },
   { path: 'install', component: InstallPage },
-  { path: 'admin/login', component: AdminLogin },
+  { path: 'admin/login', component: AdminLogin, canActivate: [loginGuard] },
   { path: 'courier', component: CourierPage, canActivate: [courierGuard] },
+  { path: 'courier/profile', component: RoleProfile, canActivate: [courierGuard] },
   { path: 'cashier', component: CashierPage, canActivate: [cashierGuard] },
+  { path: 'cashier/profile', component: RoleProfile, canActivate: [cashierGuard] },
   {
     path: 'admin',
     component: AdminShell,
@@ -70,12 +76,15 @@ export const routes: Routes = [
       { path: 'delivery/:id', component: AdminCourierProfile },
       { path: 'cashier', redirectTo: '/cashier' },
       { path: 'cashiers', component: AdminCashiers },
+      { path: 'cashiers/:id', component: AdminCashierProfile },
       { path: 'customers/:phone', component: AdminCustomer },
+      { path: 'profile', component: AdminProfile },
       { path: 'more', component: AdminMore },
       { path: 'notifications', component: AdminNotifications },
       { path: 'payments', component: AdminPayments },
       { path: 'reports', component: AdminReports },
       { path: 'menu-print', component: AdminMenuPrint },
+      { path: 'coupon-cards', component: AdminCouponCards },
       { path: 'install', component: AdminInstallPage },
     ],
   },
