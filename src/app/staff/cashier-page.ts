@@ -308,7 +308,7 @@ type Courier = { id: string; name: string };
                   ></iframe>
                 </div>
                 <a class="sh-map-btn wide" [href]="maps(o)" target="_blank" rel="noopener"
-                  >افتح في الخرائط</a
+                  >عرض في الخريطة</a
                 >
               }
 

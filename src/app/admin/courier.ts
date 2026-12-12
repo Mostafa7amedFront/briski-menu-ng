@@ -253,14 +253,15 @@ const STEPS = [
             }
           </div>
 
-          <div class="sh-contact three">
-            <a class="sh-map-open cell" [href]="maps(o)" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
-                <circle cx="12" cy="10" r="2.6" />
-              </svg>
-              عرض في الخريطة
-            </a>
+          <a class="sh-map-open" [href]="maps(o)" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.6" />
+            </svg>
+            عرض في الخريطة
+          </a>
+
+          <div class="sh-contact">
             <a class="sh-call" [href]="'tel:' + o.phone">
               <svg
                 viewBox="0 0 24 24"

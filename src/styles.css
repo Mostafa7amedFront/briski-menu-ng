@@ -15250,3 +15250,13 @@ app-money {
   display: block;
   margin: 8px 0 0;
 }
+
+/* صف الأزرار: عرض في الخريطة بعرض كامل فوق، واتصال/واتساب تحت جنب بعض */
+.sh-map-open {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.sh-contact.three {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
