@@ -14493,3 +14493,15 @@ section.ds-card > .ds-card-h {
 .ps-name, .ps-count, .ps-thanks, .ps-sub, .ps-head, .ps-top, .ps-foot { width: 100%; box-sizing: border-box; }
 .ps-name { padding-inline: 0 4px; }
 .ps-count { justify-content: flex-start; padding-inline: 0 4px; }
+
+/* محتوى البوستر في صندوق ثابت: الاسم والرقم جوّه الهامش دايمًا */
+.ps-sheet > * { box-sizing: border-box; }
+.ps-name { padding-inline: 0 !important; }
+
+/* معاينة البوستر: كانفس واحد هو نفس اللي بيتنزّل */
+.ps-stage { display: flex; justify-content: center; padding: 6px 0 24px; }
+.ps-canvas {
+  width: 100%; max-width: 900px; height: auto; display: block;
+  border-radius: 6px; box-shadow: 0 12px 40px rgba(42, 26, 20, .2);
+  background: #fbf3e4;
+}
