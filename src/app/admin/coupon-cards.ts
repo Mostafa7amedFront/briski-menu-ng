@@ -219,11 +219,11 @@ export class AdminCouponCards {
   codeSize(): number {
     const len = (this.current()?.code ?? '').length;
     if (len <= 8) return 44;
-    if (len <= 12) return 32;
-    if (len <= 16) return 24;
-    if (len <= 20) return 20;
-    if (len <= 26) return 17;
-    return 14;
+    if (len <= 12) return 30;
+    if (len <= 16) return 19;
+    if (len <= 20) return 16;
+    if (len <= 26) return 13;
+    return 11;
   }
 
   valueText(c: { type?: string; value?: number }): string {

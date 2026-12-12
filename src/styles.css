@@ -14192,3 +14192,8 @@ section.ds-card > .ds-card-h {
 }
 .adm-menu-i:hover { background: #fdf3e4; }
 .adm-menu-i.out { color: #a3122b; }
+
+/* التيكت: الخصم والكود واللوجو على محور واحد (يسار المحتوى) */
+.cd-ticket .cd-disc { align-items: flex-end; }
+.cd-ticket .cd-disc-t,
+.cd-ticket .cd-disc-n { text-align: end; }
