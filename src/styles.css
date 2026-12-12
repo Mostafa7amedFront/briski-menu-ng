@@ -14265,3 +14265,52 @@ section.ds-card > .ds-card-h {
 }
 .cc.top-cust { border-color: #e2c772; }
 @media (max-width: 420px) { .cc-top-tag { font-size: 11px; padding: 3px 9px 4px; } }
+
+/* شريط العميل الأعلى: مساحة خاصة، مفيش تغطية على الاسم */
+.cc-top-tag {
+  position: static !important;
+  display: inline-block;
+  margin: 10px 14px 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+/* محتوى الكارت يتلم جوه حدوده */
+.cc { min-width: 0; }
+.cc > *, .cc-top > *, .cc-nums > * { min-width: 0; }
+.cc-id em { white-space: normal; word-break: break-word; }
+.cc-nums { flex-wrap: wrap; row-gap: 8px; }
+.cc-foot { flex-wrap: wrap; row-gap: 8px; }
+.cc-more { white-space: nowrap; }
+.cc.row-cc { max-width: 460px; }
+
+/* «كل طلباته» في سطر لوحده تحت الأزرار — مفيش قص */
+.cc-foot { flex-wrap: wrap; row-gap: 8px; }
+.cc-more { flex: 1 0 100%; text-align: start; margin-top: 2px; }
+
+/* تصحيح: عرض الكارت مايت collapsingش محتواه */
+.cc-top { align-items: flex-start; }
+.cc-id { min-width: 0; flex: 1 1 auto; }
+.cc-id b { display: block; }
+.cc-id em { white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+.cc-nums > *, .cc-foot > * { min-width: auto; }
+.cc-av { flex: 0 0 auto; }
+
+/* رجوع لسلوك الكارت الأصلي: المحتوى بيتقصّ بنقط، والكارت بيحوي حدوده */
+.cc { overflow: hidden !important; }
+.cc-id { flex: 1 1 auto; min-width: 0; }
+.cc-id em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
+.cc-nums > *, .cc-foot > * { min-width: 0; }
+
+.cc { height: auto !important; display: block; }
+.cc.row-cc { height: auto !important; }
+
+/* أزرار كارت الدليفري في سطر واحد مرتب */
+.cc.row-cc .cc-foot { flex-wrap: nowrap; gap: 6px; align-items: center; }
+.cc.row-cc .cc-foot .qa-btn { padding: 6px 8px; font-size: 12px; }
+.cc.row-cc .cc-state { white-space: nowrap; font-size: 12px; }
+.cc.row-cc .cc-top { margin-bottom: 6px; }
+
+.cc.row-cc { max-width: 520px; }
+.cc.row-cc .qa-btn { padding: 6px 7px; font-size: 11.5px; gap: 4px; }
+.cc.row-cc .qa-btn span { font-size: 11.5px; }
+.cc.row-cc .cc-foot { gap: 5px; }

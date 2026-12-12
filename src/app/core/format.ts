@@ -20,3 +20,13 @@ export function pl(v: number, one: string, two: string, few: string, many: strin
   if (k >= 3 && k <= 10) return few;
   return many;
 }
+
+/** تاريخ ووقت بالعربي المصري وبأرقام عربية: ١٠‏/١٢‏/٢٠٢٦ · ٩:٥٤ م */
+export function arWhen(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const day = new Intl.DateTimeFormat('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+  const time = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit' }).format(d);
+  return `${day} · ${time}`;
+}

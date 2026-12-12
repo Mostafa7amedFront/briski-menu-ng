@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminData } from './admin-data';
-import { egp, n, pl } from '../core/format';
+import { arWhen, egp, n, pl } from '../core/format';
 import { waHref } from '../core/phone';
 
 type Row = { phone: string; name: string; count: number; total: number; last: string; canceled: number };
@@ -39,7 +39,7 @@ type Row = { phone: string; name: string; count: number; total: number; last: st
             <div class="cc-nums">
               <div><span>الطلبات</span><b>{{ n(r.count) }}</b></div>
               <div><span>المصروف</span><b>{{ price(r.total) }}</b></div>
-              <div><span>آخر طلب</span><b class="cc-date">{{ when(r.last) }}</b></div>
+              <div><span>آخر طلب</span><b class="cc-date">{{ arWhen(r.last) }}</b></div>
             </div>
             <div class="cc-foot">
               <span class="qa-row" (click)="$event.stopPropagation()">
@@ -62,6 +62,7 @@ type Row = { phone: string; name: string; count: number; total: number; last: st
   `,
 })
 export class AdminCustomers {
+  arWhen = arWhen;
   readonly data = inject(AdminData);
   readonly q = signal('');
   price = egp;

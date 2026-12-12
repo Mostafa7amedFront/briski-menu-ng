@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminData } from './admin-data';
 import { Toast } from '../core/toast';
-import { egp, n, pl } from '../core/format';
+import { arWhen, egp, n, pl } from '../core/format';
 
 @Component({
   selector: 'app-admin-products',
@@ -44,7 +44,7 @@ import { egp, n, pl } from '../core/format';
               <span class="lst-main">
                 <b>{{ p.name }}</b>
                 <span class="lst-cat">{{ data.catLabel(p.category_id) }}</span>
-                @if (p.created_at) { <span class="lst-when">{{ when(p.created_at) }}</span> }
+                @if (p.created_at) { <span class="lst-when">{{ arWhen(p.created_at) }}</span> }
               </span>
               <span class="lst-side">
                 <b class="lst-total">{{ price(p.price) }}</b>
@@ -90,6 +90,7 @@ export class AdminProducts {
   price = egp;
   num = n;
   pl = pl;
+  arWhen = arWhen;
 
   readonly q = signal('');
   readonly cat = signal('');

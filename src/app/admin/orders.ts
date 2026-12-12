@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { waHref } from '../core/phone';
 import { AdminData, AdminOrder } from './admin-data';
-import { egp, n } from '../core/format';
+import { arWhen, egp, n } from '../core/format';
 import { Toast } from '../core/toast';
 
 @Component({
@@ -66,7 +66,7 @@ import { Toast } from '../core/toast';
                 <b>{{ o.customer_name }}</b>
                 <em dir="ltr">{{ o.phone }}</em>
                 <span class="lst-prod">{{ summary(o) }}</span>
-                <span class="lst-when">{{ when(o.created_at) }}</span>
+                <span class="lst-when">{{ arWhen(o.created_at) }}</span>
               </span>
               <span class="lst-side">
                 <b dir="ltr">#{{ o.order_no }}</b>
@@ -128,6 +128,7 @@ export class AdminOrders {
   price = egp;
   wa = waHref;
   num = n;
+  arWhen = arWhen;
 
   readonly open = signal<string | null>(null);
   readonly tab = signal<string>('all');
