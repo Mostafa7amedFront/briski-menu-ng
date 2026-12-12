@@ -14518,44 +14518,27 @@ section.ds-card > .ds-card-h {
   background: #fbf4e8;
 }
 
-/* ===== كارت العرض في المنيو: نفس شكل كارت التصدير ===== */
+/* ===== كارت العرض في المنيو: كارت واحد، والزرار جواه ===== */
 .ocard {
-  background: #fbf4e8; border: 0; border-radius: 14px; overflow: hidden;
-  box-shadow: 0 2px 10px #00000010;
-  padding: 0; text-align: center;
+  background: #fbf4e8; border: 1px solid #efe0c8; border-radius: 16px;
+  box-shadow: 0 2px 10px #0000000f;
+  padding: 16px 16px 14px; text-align: start;
 }
-.ocard-band {
-  background: var(--m, #630716); display: flex; align-items: center; justify-content: center;
-  padding: 10px 0;
-}
-.ocard-band img { height: 22px; width: auto; display: block; }
-.ocard-mid { padding: 12px 14px 14px; }
-.ocard-kicker { color: #c9a227; font-size: 11px; font-weight: 800; letter-spacing: .2px; }
-.ocard-rule {
-  height: 0; width: 62%; margin: 7px auto; border: 0;
-  border-top: 2px solid #c9a227; opacity: .85;
-}
+.ocard-kicker { display: block; color: #c9a227; font-size: 11px; font-weight: 800; letter-spacing: .2px; }
 .ocard-hero {
-  margin: 0; color: var(--m, #630716);
-  font-size: clamp(20px, 6.6vw, 28px); font-weight: 900; line-height: 1.15;
-  text-align: center;
+  margin: 4px 0 0; color: var(--m, #630716);
+  font-size: clamp(20px, 6.2vw, 27px); font-weight: 900; line-height: 1.2; text-align: start;
 }
-.ocard-items { margin: 8px 0 0; color: #6b4a2a; font-size: 12.5px; line-height: 1.7; text-align: center; }
-.ocard-price { display: block !important; margin-top: 10px; text-align: center; }
-.ocard-price b, .ocard-cur, .ocard-old { display: block !important; }
-.ocard-price b {
-  display: block; color: var(--m, #630716); font-size: clamp(38px, 13vw, 54px);
-  font-weight: 900; line-height: 1;
+.ocard-warm { margin: 5px 0 0; color: #8a6a44; font-size: 13px; font-weight: 700; line-height: 1.6; text-align: start; }
+.ocard-items { margin: 6px 0 0; color: #6b4a2a; font-size: 12.5px; line-height: 1.7; text-align: start; }
+.ocard-buy {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 12px; padding-top: 12px; border-top: 2px solid #e8d3a8;
 }
-.ocard-cur { display: block; color: #c9a227; font-size: 14px; font-weight: 900; margin-top: 4px; }
-.ocard-old { color: #a4917c; font-size: 12px; font-weight: 700; margin-top: 6px; }
-.ocard-foot {
-  background: var(--m, #630716); display: flex; align-items: center; justify-content: center;
-  padding: 10px 0;
-}
-.ocard-foot .add, .ocard-foot .qty button { background: #ffffff26; box-shadow: none; }
-.ocard-foot .add { color: #fff; border: 1px solid #ffffff40; border-radius: 12px; }
-.ocard-foot .qty { background: #ffffff14; border-color: #ffffff40; box-shadow: none; }
+.ocard-price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.ocard-price b { color: var(--m, #630716); font-size: clamp(28px, 9vw, 36px); font-weight: 900; line-height: 1; }
+.ocard-cur { color: #c9a227; font-size: 13px; font-weight: 900; }
+.ocard-old { color: #a4917c; font-size: 12px; font-weight: 700; }
 
 /* ===== صف أزرار كارت العميل: مفيش قص ولا تراكب عند 390 ===== */
 .cc .cc-foot {

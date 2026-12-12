@@ -8,9 +8,9 @@ import { Toast } from '../core/toast';
 const SITE = 'https://briski-eg.vercel.app';
 
 /** مقاس الورقة: A4 بالطول عند 150 نقطة/بوصة. */
-const W = 1240;
-const H = 1754;
-const M = 88;
+const W = 1080;
+const H = 1350;
+const M = 80;
 
 const CREAM = '#fbf3e4';
 const WINE = '#4a0510';
@@ -149,6 +149,14 @@ export class AdminPoster {
     return 'briski-poster-photo:' + this.last10();
   }
 
+  monthName(): string {
+    const m = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    return m[new Date().getMonth()];
+  }
+
   monthYear(): string {
     const m = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -204,15 +212,19 @@ export class AdminPoster {
     this.draw();
   }
 
-  /** الرسم كله: كل الإحداثيات بالبكسل على ورقة ١٢٤٠×١٧٥٤. */
+  /**
+   * الرسم كله على ورقة ١٠٨٠×١٣٥٠ زي المرجع بالظبط.
+   * كل الإحداثيات نِسَب من الورقة، مقاسة من صورة المرجع (docs/poster-mockup.md):
+   * عمود النص مرساة على الهامش الشمال، والصورة الدائرية على اليمين.
+   */
   private draw(): void {
     const canvas = this.cv()?.nativeElement;
     if (!canvas) return;
     const g = canvas.getContext('2d');
     if (!g) return;
     const name = this.name();
-    const count = ar(this.count());
-    const stamp = `${name}|${count}|${this.photo() ? 'p' : 'n'}|${this.qrUrl ? 'q' : '-'}`;
+    const count = String(this.count());
+    const stamp = `${name}|${count}|${this.photo() ? 'p' : 'n'}|${this.qrUrl ? 'q' : '-'}|v2`;
     if (stamp === this.drawnFor) return;
     this.drawnFor = stamp;
 
@@ -220,34 +232,31 @@ export class AdminPoster {
     g.fillStyle = CREAM;
     g.fillRect(0, 0, W, H);
     g.textBaseline = 'alphabetic';
+
+    const L = M;                 // الهامش الشمال (0.074)
+    const R = W - M;             // الهامش اليمين (0.926)
+    const y = (f: number) => Math.round(H * f);
+
+    // «عميل الشهر · ديسمبر» شمال فوق
     g.direction = 'rtl';
-
-    // اللوجو يمين فوق
-    if (this.logo) {
-      const lh = 92;
-      const lw = (this.logo.width / this.logo.height) * lh;
-      g.drawImage(this.logo, W - M - lw, M, lw, lh);
-    }
-
-    // عميل الشهر · ديسمبر ٢٠٢٦ (شمال فوق)
-    g.direction = 'ltr';
     g.textAlign = 'left';
     g.fillStyle = '#6b4a2a';
-    g.font = '700 40px Cairo, system-ui, sans-serif';
-    g.fillText(`عميل الشهر · ${this.monthYear()}`, M, M + 62);
+    g.font = '700 32px Cairo, system-ui, sans-serif';
+    g.fillText(`عميل الشهر · ${this.monthName()}`, L, y(0.104));
 
-    // التسمية شمال، والصورة يمين
-    g.direction = 'rtl';
-    g.textAlign = 'right';
-    g.fillStyle = BROWN;
-    g.font = '700 42px Cairo, system-ui, sans-serif';
-    g.fillText('عميل بريسكي المميز', M + 520, M + 250);
+    // اللوجو يمين فوق — حرفه اليمين على نفس خط الهامش
+    if (this.logo) {
+      const lh = y(0.052);
+      const lw = (this.logo.width / this.logo.height) * lh;
+      g.drawImage(this.logo, R - lw, y(0.052), lw, lh);
+    }
 
-    const r = 168;
-    const cx = W - M - r - 20;
-    const cy = M + 200 + r;
+    // الصورة الدائرية يمين
+    const r = Math.round(H * 0.125);
+    const cx = Math.round(W * 0.937) - r;
+    const cy = Math.round(H * 0.28);
     g.beginPath();
-    g.arc(cx, cy, r + 18, 0, Math.PI * 2);
+    g.arc(cx, cy, r + 16, 0, Math.PI * 2);
     g.strokeStyle = '#e6d3a8';
     g.lineWidth = 3;
     g.stroke();
@@ -272,70 +281,75 @@ export class AdminPoster {
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
     g.strokeStyle = GOLD;
-    g.lineWidth = 7;
+    g.lineWidth = 6;
     g.stroke();
 
-    // الاسم: بيصغّر لوحده لغاية ما يدخل جوه الهامش
-    const maxW = W - M * 2 - 24;
-    let size = 132;
-    g.textAlign = 'right';
+    // «عميل بريسكي المميز» شمال
+    g.direction = 'rtl';
+    g.textAlign = 'left';
+    g.fillStyle = BROWN;
+    g.font = '700 26px Cairo, system-ui, sans-serif';
+    g.fillText('عميل بريسكي المميز', L, y(0.213));
+
+    // الاسم الكبير — بيصغّر لوحده لو طويل، ومايتعداش حدود عمود النص
+    const nameMaxW = Math.round(W * 0.47);
+    let size = 140;
     g.fillStyle = WINE;
-    while (size > 46) {
+    while (size > 44) {
       g.font = `900 ${size}px Cairo, system-ui, sans-serif`;
-      if (g.measureText(name).width <= maxW) break;
+      if (g.measureText(name).width <= nameMaxW) break;
       size -= 4;
     }
     g.font = `900 ${size}px Cairo, system-ui, sans-serif`;
-    const nameY = cy + r + 168;
-    g.fillText(name, W - M - 4, nameY);
+    g.fillText(name, L, y(0.337));
 
     // «أكثر عميل طلب من الموقع»
     g.fillStyle = BROWN;
-    g.font = '700 46px Cairo, system-ui, sans-serif';
-    g.fillText('أكثر عميل طلب من الموقع', W - M, nameY + 84);
+    g.font = '700 32px Cairo, system-ui, sans-serif';
+    g.fillText('أكثر عميل طلب من الموقع', L, y(0.453));
 
-    // الخط الذهبي
-    const ruleY = nameY + 156;
-    const grad = g.createLinearGradient(M, 0, W - M, 0);
+    // الخط الذهبي السميك
+    const grad = g.createLinearGradient(L, 0, R, 0);
     grad.addColorStop(0, GOLD_SOFT);
     grad.addColorStop(1, GOLD);
     g.fillStyle = grad;
-    g.fillRect(M, ruleY, maxW, 10);
+    g.fillRect(L, y(0.492), R - L, Math.round(H * 0.008));
 
-    // الرقم الكبير + الوصف
-    const countY = ruleY + 232;
-    let cSize = 210;
+    // الرقم الكبير + «أوردر على الموقع» على اليمين
+    const countBase = y(0.624);
+    let cSize = 168;
     g.fillStyle = WINE;
     g.font = `900 ${cSize}px Cairo, system-ui, sans-serif`;
     const numW = g.measureText(count).width;
     g.textAlign = 'right';
-    g.fillText(count, W - M, countY);
-    g.font = '800 54px Cairo, system-ui, sans-serif';
-    g.fillStyle = WINE;
-    g.fillText('أوردر على الموقع', W - M - numW - 28, countY);
+    g.fillText(count, R, countBase);
+    g.font = '800 40px Cairo, system-ui, sans-serif';
+    g.fillText('أوردر على الموقع', R - numW - 24, countBase);
 
     // الشكر والهدية
     g.fillStyle = INK;
-    g.font = '700 44px Cairo, system-ui, sans-serif';
-    g.fillText('شكراً إنك معانا من أول يوم.', W - M, countY + 118);
-    g.fillText('خصم ٢٠٪ على أوردرك الجاي هدية مننا.', W - M, countY + 182);
+    g.font = '700 32px Cairo, system-ui, sans-serif';
+    g.fillText('شكراً إنك معانا من أول يوم.', R, y(0.699));
+    g.fillText('خصم ٢٠٪ على أوردرك الجاي هدية مننا.', R, y(0.735));
 
-    // الـ QR شمال تحت، واللينك يمين تحت
+    // الـQR شمال تحت
     if (this.qrUrl) {
       const qr = new Image();
       qr.onload = () => {
-        const qs = 236;
+        const qs = Math.round(W * 0.131);
         g.fillStyle = '#ffffff';
-        g.fillRect(M, H - M - qs, qs, qs);
-        g.drawImage(qr, M + 10, H - M - qs + 10, qs - 20, qs - 20);
+        g.fillRect(L, y(0.821), qs, qs);
+        g.drawImage(qr, L + 8, y(0.821) + 8, qs - 16, qs - 16);
       };
       qr.src = this.qrUrl;
     }
+
+    // اللينك يمين تحت
     g.direction = 'ltr';
     g.textAlign = 'right';
     g.fillStyle = BROWN;
-    g.font = '700 40px Cairo, system-ui, sans-serif';
-    g.fillText('briski-eg.vercel.app', W - M, H - M - 6);
+    g.font = '700 30px Cairo, system-ui, sans-serif';
+    g.fillText('briski-eg.vercel.app', R, y(0.936));
   }
 
   pickPhoto(e: Event): void {
@@ -399,7 +413,11 @@ export class AdminPoster {
       if (!c) throw new Error('مفيش بوستر');
       const { jsPDF } = await import('jspdf');
       const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-      doc.addImage(c.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+      doc.setFillColor(251, 243, 228);
+      doc.rect(0, 0, 210, 297, 'F');
+      const iw = 210;
+      const ih = (c.height / c.width) * iw;
+      doc.addImage(c.toDataURL('image/jpeg', 0.96), 'JPEG', 0, (297 - ih) / 2, iw, ih);
       doc.save(`briski-${this.phone()}-poster.pdf`);
       this.toast.show('تم تنزيل الـ PDF');
     } catch (e) {

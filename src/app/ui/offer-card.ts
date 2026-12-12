@@ -11,22 +11,20 @@ import { Qty } from './qty';
   imports: [Qty],
   template: `
     <article class="ocard">
-      <div class="ocard-band"><img src="img/logo-white.png" alt="بريسكي" /></div>
-      <div class="ocard-mid">
-        <span class="ocard-kicker">عرض بريسكي</span>
-        <div class="ocard-rule" aria-hidden="true"></div>
-        <h3 class="ocard-hero">{{ bundle().title }}</h3>
-        <div class="ocard-rule" aria-hidden="true"></div>
-        <p class="ocard-items">{{ itemsText() }}</p>
+      <span class="ocard-kicker">عرض بريسكي</span>
+      <h3 class="ocard-hero">{{ bundle().title }}</h3>
+      @if (bundle().desc) {
+        <p class="ocard-warm">{{ bundle().desc }}</p>
+      }
+      <p class="ocard-items">{{ itemsText() }}</p>
+      <div class="ocard-buy">
         <div class="ocard-price">
           <b>{{ num(bundle().price) }}</b>
           <span class="ocard-cur">جنيه</span>
           @if (saving() > 0) {
-            <s class="ocard-old">بدل {{ num(oldTotal()) }} جنيه</s>
+            <s class="ocard-old">بدل {{ num(oldTotal()) }}</s>
           }
         </div>
-      </div>
-      <div class="ocard-foot">
         <app-qty [id]="'b-' + bundle().id" />
       </div>
     </article>

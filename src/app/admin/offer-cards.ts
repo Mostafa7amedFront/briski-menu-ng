@@ -453,15 +453,15 @@ export class AdminOfferCards {
 
       // المكونات تحته
       const itemsText = (o.items ?? []).map((it) => `${it.q} ${it.name}`).join(' + ') || 'من غير منتجات';
-      let iSize = Math.round(rowH * 0.14);
-      g.fillStyle = '#d9b98a';
-      for (; iSize > 14; iSize--) {
-        g.font = `700 ${iSize}px Cairo, system-ui, sans-serif`;
-        if (g.measureText(itemsText).width <= W * 0.62) break;
-      }
+      const iSize = Math.round(rowH * 0.13);
       g.font = `700 ${iSize}px Cairo, system-ui, sans-serif`;
-      const ln = this.wrap(g, itemsText, W * 0.62, 1);
-      if (ln.length) g.fillText(ln[0], x2, ry + rowH * 0.4 + iSize * 1.7);
+      g.fillStyle = '#d9b98a';
+      const ln = this.wrap(g, itemsText, W * 0.62, 2);
+      let iy = ry + rowH * 0.4 + iSize * 1.55;
+      for (const line of ln) {
+        g.fillText(line, x2, iy);
+        iy += iSize * 1.45;
+      }
 
       // السعر شمال
       const pSize = Math.round(Math.min(rowH * 0.3, H * 0.05));
