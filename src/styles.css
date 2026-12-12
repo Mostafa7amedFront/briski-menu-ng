@@ -14795,7 +14795,8 @@ section.ds-card > .ds-card-h {
 .x-bar-v, .x-bar-d { line-height: 1.2; }
 
 /* كارت الموظف (كاشير / دليفري): اسم يمين، شريحة صغيرة جانبه، صف أيقونات تحت */
-.cc.stf .cc-top { align-items: center; gap: 10px; flex-wrap: nowrap; }
+.cc.stf .cc-top { align-items: flex-start; gap: 10px; flex-wrap: nowrap; }
+.cc.stf .cc-top .cc-state { margin-top: 1px; }
 .cc.stf .cc-id { flex: 1 1 auto; min-width: 0; }
 .cc.stf .cc-id b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc.stf .cc-id em { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
