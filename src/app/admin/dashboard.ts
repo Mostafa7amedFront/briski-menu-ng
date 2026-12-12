@@ -120,6 +120,7 @@ export class AdminDashboard {
   private readonly auth = inject(AdminAuth);
   price = egp;
   arWhen = arWhen;
+  arDate = arDate;
   n = n;
 
   /** اسم المتجر من إعدادات المطعم — مش اسم حساب الدخول الشخصي */
