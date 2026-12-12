@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Bundle } from '../core/menu';
 import { Store } from '../core/store';
 import { Cart } from '../core/cart';
-import { egp, n } from '../core/format';
+import { n } from '../core/format';
 import { Qty } from './qty';
 
 /** كارت العرض الواحد — مستخدم في الصفحة الرئيسية وفي صفحة العروض. */
@@ -11,20 +11,22 @@ import { Qty } from './qty';
   imports: [Qty],
   template: `
     <article class="ocard">
-      <div class="ocard-head">
+      <div class="ocard-band"><img src="img/logo-white.png" alt="بريسكي" /></div>
+      <div class="ocard-mid">
         <span class="ocard-kicker">عرض بريسكي</span>
-      </div>
-      <h3 class="ocard-hero">{{ bundle().title }}</h3>
-      <p class="ocard-items">{{ itemsText() }}</p>
-      <div class="ocard-rule" aria-hidden="true"></div>
-      <div class="ocard-foot">
+        <div class="ocard-rule" aria-hidden="true"></div>
+        <h3 class="ocard-hero">{{ bundle().title }}</h3>
+        <div class="ocard-rule" aria-hidden="true"></div>
+        <p class="ocard-items">{{ itemsText() }}</p>
         <div class="ocard-price">
-          <span class="ocard-price-l">سعر العرض</span>
-          <b>{{ price(bundle().price) }}</b>
+          <b>{{ num(bundle().price) }}</b>
+          <span class="ocard-cur">جنيه</span>
           @if (saving() > 0) {
-            <s>{{ price(oldTotal()) }}</s>
+            <s class="ocard-old">بدل {{ num(oldTotal()) }} جنيه</s>
           }
         </div>
+      </div>
+      <div class="ocard-foot">
         <app-qty [id]="'b-' + bundle().id" />
       </div>
     </article>
@@ -40,7 +42,7 @@ export class OfferCard {
     return this.store.products().find((p) => p.name === name);
   }
 
-  price = egp;
+  num = n;
 
   readonly img = computed(
     () => this.bundle().image || this.byName(this.bundle().items[0]?.name ?? '')?.image || 'img/placeholder.jpg'
