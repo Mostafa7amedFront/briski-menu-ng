@@ -289,7 +289,7 @@ export class RoleProfile {
       pending_payment: 'مستني الدفع',
       new: 'جديد',
       confirmed: 'اتسلم',
-      preparing: 'بيتجهز',
+      preparing: 'بيتجّهز',
       on_the_way: 'في الطريق',
       done: 'اتسلّم',
       canceled: 'ملغي',

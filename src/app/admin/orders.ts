@@ -156,7 +156,7 @@ export class AdminOrders {
   readonly statuses = [
     { id: 'new', t: 'جديد' },
     { id: 'confirmed', t: 'مؤكد' },
-    { id: 'preparing', t: 'بيتجهز' },
+    { id: 'preparing', t: 'بيتجّهز' },
     { id: 'on_the_way', t: 'في الطريق' },
     { id: 'done', t: 'تم التسليم' },
     { id: 'canceled', t: 'ملغي' },
@@ -165,7 +165,7 @@ export class AdminOrders {
   private readonly tabs = [
     { id: 'all', t: 'الكل', test: () => true },
     { id: 'new', t: 'جديد', test: (o: AdminOrder) => o.status === 'new' },
-    { id: 'preparing', t: 'بيتجهز', test: (o: AdminOrder) => o.status === 'preparing' || o.status === 'confirmed' },
+    { id: 'preparing', t: 'بيتجّهز', test: (o: AdminOrder) => o.status === 'preparing' || o.status === 'confirmed' },
     { id: 'on_the_way', t: 'في الطريق', test: (o: AdminOrder) => o.status === 'on_the_way' },
     { id: 'done', t: 'تم التسليم', test: (o: AdminOrder) => o.status === 'done' },
     { id: 'canceled', t: 'ملغي', test: (o: AdminOrder) => o.status === 'canceled' },
@@ -200,7 +200,7 @@ export class AdminOrders {
     this.couriers.set(((data ?? []) as { id: string; name: string }[]).map((c) => ({ id: c.id, name: c.name })));
   }
 
-  /** الحالة اللي بيبعتها الفلتر للسيرفر: تبويب «بيتجهز» = مؤكد + بيتجهز */
+  /** الحالة اللي بيبعتها الفلتر للسيرفر: تبويب «بيتجّهز» = مؤكد + بيتجّهز */
   private tabStatuses(): string[] | undefined {
     switch (this.tab()) {
       case 'new':

@@ -322,7 +322,7 @@ export class AdminCashierProfile {
       pending_payment: 'مستني تأكيد الدفع',
       new: 'جديد',
       confirmed: 'اتسلم من الكاشير',
-      preparing: 'بيتجهز',
+      preparing: 'بيتجّهز',
       on_the_way: 'في الطريق',
       done: 'اتسلّم للعميل',
       canceled: 'ملغي',

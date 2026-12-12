@@ -12765,15 +12765,15 @@ body.sh-open {
 
 /* الشكل بيقف على الخطوة الحالية بالظبط، وبيمشي عليها أول ما الشيت يفتح */
 .stp2-walk {
-  right: var(--p2, 0);
+  right: calc(100% / 6 + var(--p2, 0) * (100% / 3));
   animation: stpTravel2 0.95s cubic-bezier(0.34, 1.05, 0.5, 1) 0.15s backwards;
 }
 @keyframes stpTravel2 {
   from {
-    right: 0;
+    right: calc(100% / 6);
   }
   to {
-    right: var(--p2, 0);
+    right: calc(100% / 6 + var(--p2, 0) * (100% / 3));
   }
 }
 
@@ -14893,4 +14893,119 @@ section.ds-card > .ds-card-h {
 
 .sh-done {
   margin: 12px 0 6px;
+}
+
+/* ---------- الدليفري: فيكتور بيمشي على خط الخطوات ---------- */
+.stp2-grid {
+  margin-top: 42px;
+}
+
+.stp2-walk {
+  top: -38px;
+  height: 38px;
+}
+
+.stp2-walk svg {
+  width: 30px;
+  height: 34px;
+  animation: none;
+  filter: drop-shadow(0 2px 3px rgba(99, 7, 22, 0.18));
+}
+
+.stp2-walk::before,
+.stp2-walk::after {
+  display: none;
+}
+
+.wl-leg-a,
+.wl-leg-b,
+.wl-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: wlStep 0.78s ease-in-out infinite alternate;
+}
+
+.wl-leg-b {
+  animation-delay: -0.39s;
+}
+
+.wl-arm {
+  animation: wlSwing 0.78s ease-in-out infinite alternate;
+}
+
+.wl-bob {
+  animation: wlBob 0.39s ease-in-out infinite alternate;
+}
+
+@keyframes wlStep {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes wlSwing {
+  from {
+    transform: rotate(13deg);
+  }
+  to {
+    transform: rotate(-13deg);
+  }
+}
+
+@keyframes wlBob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.4px);
+  }
+}
+
+/* ---------- كروت الأرقام: متساوية وواضحة في الكاشير واللوحة ---------- */
+.cs2-nums {
+  align-items: stretch;
+}
+
+.cs2-num {
+  min-height: 76px;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 10px;
+}
+
+.cs2-num span {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs2-num b {
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+.x-statcard {
+  min-height: 92px;
+  justify-content: space-between;
+}
+
+.x-statcard .x-card-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.x-statcard .x-card-val {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }

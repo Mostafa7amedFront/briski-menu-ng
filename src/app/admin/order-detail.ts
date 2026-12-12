@@ -9,7 +9,7 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
   { id: 'pending_payment', t: 'بانتظار الدفع' },
   { id: 'new', t: 'جديد' },
   { id: 'confirmed', t: 'مؤكد' },
-  { id: 'preparing', t: 'بيتجهز' },
+  { id: 'preparing', t: 'بيتجّهز' },
   { id: 'on_the_way', t: 'في الطريق' },
   { id: 'done', t: 'تم التسليم' },
   { id: 'canceled', t: 'ملغي' },

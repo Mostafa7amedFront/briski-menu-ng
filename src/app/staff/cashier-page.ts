@@ -73,7 +73,7 @@ type Courier = { id: string; name: string };
           <b>{{ num(doneToday()) }}</b>
         </div>
         <div class="cs2-num">
-          <span>إجمالي الطلبات الجاية</span>
+          <span>إجمالي المبيعات</span>
           <b>{{ price(totalToday()) }}</b>
         </div>
       </div>
@@ -443,7 +443,7 @@ export class CashierPage implements OnDestroy {
       pending_payment: 'مستني تأكيد الدفع',
       new: 'جديد',
       confirmed: 'تم الاستلام',
-      preparing: 'بيتجهز',
+      preparing: 'بيتجّهز',
       on_the_way: 'في الطريق',
       done: 'تم التسليم',
       canceled: 'ملغي',

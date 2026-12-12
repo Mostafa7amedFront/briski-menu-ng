@@ -348,11 +348,35 @@ const STEPS = [
 
             <div class="stp2-grid" [style.--p2]="pos(o.status)">
               <span class="stp2-walk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                  <circle cx="13" cy="4" r="2.1" />
-                  <path
-                    d="M9.6 22l1.2-4.6-1.7-2 .6-3.2 2.4-1.9 2.2 1.4 1.4 2.3 1.8.8-.6 1.6-2.6-1.1-1.3 1.9 2 2.1-.7 3.4-1.7-.3.5-2.6-1.6-1.6L10 22z"
-                  />
+                <!-- دليفري شايل شنطة: فيكتور نضيف بخطوات بتمشي -->
+                <svg viewBox="0 0 34 38" width="30" height="34" fill="none">
+                  <g class="wl-bob">
+                    <!-- الرجلين -->
+                    <g class="wl-leg-a">
+                      <path d="M15.4 25.6 13.6 34" stroke="#2a1a14" stroke-width="4" stroke-linecap="round" />
+                      <path d="M12.4 34.4h4" stroke="#2a1a14" stroke-width="3.4" stroke-linecap="round" />
+                    </g>
+                    <g class="wl-leg-b">
+                      <path d="M18.2 25.6 20.4 34" stroke="#2a1a14" stroke-width="4" stroke-linecap="round" />
+                      <path d="M19 34.4h4" stroke="#2a1a14" stroke-width="3.4" stroke-linecap="round" />
+                    </g>
+                    <!-- الجسم -->
+                    <rect x="12" y="12.6" width="9.6" height="13.4" rx="4.4" fill="#fff" stroke="#e8d8c2" stroke-width="1.1" />
+                    <rect x="13.2" y="17.4" width="7.2" height="8.4" rx="2.6" fill="#630716" />
+                    <!-- الذراع الخلفي -->
+                    <g class="wl-arm">
+                      <path d="M13.2 15.4 10.8 20.6" stroke="#f6d0a0" stroke-width="3.1" stroke-linecap="round" />
+                    </g>
+                    <!-- الراس والكاب -->
+                    <circle cx="16.8" cy="8.2" r="4.3" fill="#f6d0a0" />
+                    <path d="M12.5 7.4a4.3 4.3 0 0 1 8.6 0Z" fill="#630716" />
+                    <path d="M20.9 6.4h2.6" stroke="#630716" stroke-width="1.8" stroke-linecap="round" />
+                    <!-- الشنطة في الإيد -->
+                    <path d="M23.6 15.4 25.4 19.6" stroke="#f6d0a0" stroke-width="3.1" stroke-linecap="round" />
+                    <rect x="23.4" y="19" width="8.6" height="10" rx="2.4" fill="#fbf4e8" stroke="#630716" stroke-width="1.2" />
+                    <path d="M23.4 22.2h8.6" stroke="#630716" stroke-width="2.6" stroke-linecap="round" />
+                    <path d="M25.9 19v-1.6a1.8 1.8 0 0 1 3.6 0V19" stroke="#630716" stroke-width="1.5" stroke-linecap="round" />
+                  </g>
                 </svg>
               </span>
               @for (s of steps; track s.id; let k = $index) {
@@ -570,10 +594,10 @@ export class CourierPage implements OnDestroy {
     return this.steps[Math.min(i, 3) - 1].t;
   }
 
-  /** مكان الشكل على الخط: 0% عند أول خطوة و100% عند آخرها */
-  pos(status: string): string {
-    const i = Math.max(1, this.stepOf(status));
-    return `${(i - 1) * 50}%`;
+  /** مكان الشكل على الخط: 0 عند أول نقطة و1 عند آخرها (نقط الخطوات مش أطراف الكارت) */
+  pos(status: string): number {
+    const i = Math.max(1, Math.min(3, this.stepOf(status)));
+    return (i - 1) / 2;
   }
 
   progress(status: string): number {

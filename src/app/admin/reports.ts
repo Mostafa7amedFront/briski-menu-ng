@@ -416,7 +416,7 @@ export class AdminReports {
     const m: Record<string, string> = {
       new: 'جديد',
       confirmed: 'مؤكد',
-      preparing: 'بيتجهز',
+      preparing: 'بيتجّهز',
       on_the_way: 'في الطريق',
       done: 'تم التسليم',
       canceled: 'ملغي',

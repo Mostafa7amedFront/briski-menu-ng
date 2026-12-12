@@ -179,7 +179,7 @@ export class AdminCustomer {
 
   statusLabel(s: string): string {
     const m: Record<string, string> = {
-      new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتجهز', on_the_way: 'في الطريق', done: 'تم التسليم', canceled: 'ملغي',
+      new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتجّهز', on_the_way: 'في الطريق', done: 'تم التسليم', canceled: 'ملغي',
     };
     return m[s] ?? s;
   }
