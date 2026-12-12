@@ -41,10 +41,6 @@ const SEEN_KEY = 'briski-admin-seen';
             <img class="adm-top-mark" src="img/logo-white.png" alt="بريسكي" />
           </a>
 
-          <button class="adm-av adm-top-av" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="حسابي">
-            {{ initial() }}
-          </button>
-
           <div class="adm-top-actions">
             <a class="adm-top-ic" routerLink="/admin/notifications" aria-label="الإشعارات">
               <img src="img/icons/bell.svg" alt="" />
@@ -53,6 +49,10 @@ const SEEN_KEY = 'briski-admin-seen';
               }
             </a>
 
+
+            <button class="adm-av" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="حسابي">
+              {{ initial() }}
+            </button>
 
             @if (menu()) {
               <div class="adm-menu-scrim" (click)="menu.set(false)"></div>
