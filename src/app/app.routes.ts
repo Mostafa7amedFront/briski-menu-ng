@@ -13,6 +13,7 @@ import { AdminOrderDetail } from './admin/order-detail';
 import { AdminReports } from './admin/reports';
 import { AdminCoupons } from './admin/coupons';
 import { AdminCustomers } from './admin/customers';
+import { AdminPoster } from './admin/customer-poster';
 import { AdminCustomer } from './admin/customer-detail';
 import { AdminMenuPrint } from './admin/menu-print';
 import { AdminCouponCards } from './admin/coupon-cards';
@@ -72,6 +73,7 @@ export const routes: Routes = [
       { path: 'settings', component: AdminSettings },
       { path: 'coupons', component: AdminCoupons },
       { path: 'customers', component: AdminCustomers },
+      { path: 'poster/:phone', component: AdminPoster },
       { path: 'delivery', component: AdminDelivery },
       { path: 'delivery/:id', component: AdminCourierProfile },
       { path: 'cashier', redirectTo: '/cashier' },
