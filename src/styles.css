@@ -14314,3 +14314,9 @@ section.ds-card > .ds-card-h {
 .cc.row-cc .qa-btn { padding: 6px 7px; font-size: 11.5px; gap: 4px; }
 .cc.row-cc .qa-btn span { font-size: 11.5px; }
 .cc.row-cc .cc-foot { gap: 5px; }
+
+/* صف أزرار واحد في كارت الدليفري */
+.cc.row-cc .cc-foot { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.cc.row-cc .cc-state { margin-inline-start: auto; }
+.cc.row-cc .cc-top { display: flex; align-items: center; gap: 10px; }
+.cc.row-cc .cc-id { text-align: start; }

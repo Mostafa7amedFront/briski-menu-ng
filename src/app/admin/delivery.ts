@@ -75,8 +75,6 @@ type Row = {
             <span class="cc-state" [class.busy]="(r.in_hand || 0) > 0">
               {{ (r.in_hand || 0) > 0 ? 'في مشوار · ' + n(r.in_hand || 0) : 'فاضي' }}
             </span>
-          </div>
-          <div class="cc-foot">
             <button class="qa-btn ico" type="button" (click)="$event.stopPropagation(); edit(r)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
             @if (confirmId() === r.id) {
               <button class="qa-btn danger" type="button" (click)="$event.stopPropagation(); del(r)">تأكيد الحذف</button>
