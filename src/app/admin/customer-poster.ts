@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import { AdminData } from './admin-data';
+import { AdminData, AdminOrder } from './admin-data';
 import { supabase } from '../core/supabase';
 import { Toast } from '../core/toast';
 
@@ -105,9 +105,14 @@ export class AdminPoster {
 
   readonly phone = computed(() => String(this.route.snapshot.paramMap.get('phone') || ''));
 
+  /** آخر ١٠ أرقام: الرقم ممكن يتخزن بصيغ مختلفة (0…، +20…، 20…). */
+  private last10(): string {
+    return this.phone().replace(/\D/g, '').slice(-10);
+  }
+
   readonly orders = computed(() => {
-    const key = this.phone().replace(/\D/g, '');
-    return this.data.orders().filter((o) => (o.phone || '').replace(/\D/g, '') === key);
+    const key = this.last10();
+    return this.data.orders().filter((o) => (o.phone || '').replace(/\D/g, '').slice(-10) === key);
   });
 
   readonly name = computed(() => this.orders()[0]?.customer_name || 'عميل بريسكي');
@@ -124,20 +129,23 @@ export class AdminPoster {
   }
 
   /** العدد الحقيقي من الداتابيز: قايمة الطلبات في اللوحة بقت صفحة صفحة. */
-  private async loadCount(): Promise<void> {
-    if (!supabase) return;
-    const digits = this.phone().replace(/\D/g, '');
-    try {
-      const bare = digits.replace(/^0+/, '');
-      const variants = [digits, bare, '2' + bare, '+2' + bare, '20' + bare];
-      const { count } = await supabase
-        .from('orders')
-        .select('id', { count: 'exact', head: true })
-        .in('phone', variants);
-      if (typeof count === 'number') this.total.set(count);
-    } catch {
-      /* لو الاستعلام فشل، بنعرض عدد اللي متحمّل */
+  private async loadCount(rows?: AdminOrder[]): Promise<void> {
+    const fromList = (rows ?? this.data.orders()).filter(
+      (o) => (o.phone || '').replace(/\D/g, '').slice(-10) === this.last10()
+    ).length;
+    let best = fromList;
+    if (supabase) {
+      try {
+        const { count } = await supabase
+          .from('orders')
+          .select('id', { count: 'exact', head: true })
+          .like('phone', '%' + this.last10());
+        if (typeof count === 'number') best = Math.max(best, count);
+      } catch {
+        /* اللستة كفاية */
+      }
     }
+    if (best > 0) this.total.set(best);
   }
 
   private key(): string {
@@ -152,6 +160,12 @@ export class AdminPoster {
     }
     void this.makeQr();
     void this.loadCount();
+    // لما الطلبات تتحمّل في اللوحة، بنعيد الحساب وناخد الأكبر (الداتابيز أو اللستة)
+    effect(() => {
+      const rows = this.data.orders();
+      if (!rows.length) return;
+      void this.loadCount(rows);
+    });
     const seen = new WeakSet<HTMLElement>();
     effect(() => {
       const el = this.stage()?.nativeElement;
