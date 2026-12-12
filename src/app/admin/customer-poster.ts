@@ -1,8 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import { AdminData, AdminOrder } from './admin-data';
-import { supabase } from '../core/supabase';
+import { AdminData } from './admin-data';
 import { Toast } from '../core/toast';
 
 const SITE = 'https://briski-eg.vercel.app';
@@ -69,7 +68,7 @@ function ar(v: number | string): string {
             <span class="ps-label">عميل بريسكي المميز</span>
           </div>
 
-          <h2 class="ps-name">{{ name() }}</h2>
+          <h2 class="ps-name" dir="rtl" [style.font-size.px]="nameSize()">{{ name() }}</h2>
           <p class="ps-sub">أكثر عميل طلب من الموقع</p>
 
           <div class="ps-rule"></div>
@@ -116,8 +115,17 @@ export class AdminPoster {
   });
 
   readonly name = computed(() => this.orders()[0]?.customer_name || 'عميل بريسكي');
-  readonly total = signal<number | null>(null);
-  readonly count = computed(() => ar(this.total() ?? this.orders().length));
+  readonly count = computed(() => ar(this.orders().length));
+
+  /** الاسم بيصغّر لوحده عشان ما يلمسش حد الورقة، وبيقبل سطرين. */
+  nameSize(): number {
+    const len = (this.name() || '').trim().length;
+    if (len <= 8) return 84;
+    if (len <= 12) return 66;
+    if (len <= 18) return 52;
+    if (len <= 26) return 40;
+    return 32;
+  }
 
   monthYear(): string {
     const m = [
@@ -126,26 +134,6 @@ export class AdminPoster {
     ];
     const d = new Date();
     return `${m[d.getMonth()]} ${ar(d.getFullYear())}`;
-  }
-
-  /** العدد الحقيقي من الداتابيز: قايمة الطلبات في اللوحة بقت صفحة صفحة. */
-  private async loadCount(rows?: AdminOrder[]): Promise<void> {
-    const fromList = (rows ?? this.data.orders()).filter(
-      (o) => (o.phone || '').replace(/\D/g, '').slice(-10) === this.last10()
-    ).length;
-    let best = fromList;
-    if (supabase) {
-      try {
-        const { count } = await supabase
-          .from('orders')
-          .select('id', { count: 'exact', head: true })
-          .like('phone', '%' + this.last10());
-        if (typeof count === 'number') best = Math.max(best, count);
-      } catch {
-        /* اللستة كفاية */
-      }
-    }
-    if (best > 0) this.total.set(best);
   }
 
   private key(): string {
@@ -159,13 +147,6 @@ export class AdminPoster {
       /* المتصفح ممكن يمنع التخزين */
     }
     void this.makeQr();
-    void this.loadCount();
-    // لما الطلبات تتحمّل في اللوحة، بنعيد الحساب وناخد الأكبر (الداتابيز أو اللستة)
-    effect(() => {
-      const rows = this.data.orders();
-      if (!rows.length) return;
-      void this.loadCount(rows);
-    });
     const seen = new WeakSet<HTMLElement>();
     effect(() => {
       const el = this.stage()?.nativeElement;
@@ -228,10 +209,12 @@ export class AdminPoster {
   private async render(): Promise<HTMLCanvasElement> {
     const el = document.querySelector('.ps-sheet') as HTMLElement | null;
     if (!el) throw new Error('مفيش بوستر');
-    const { toCanvas } = await import('html-to-image');
+    const mod = (await import('html-to-image')) as unknown as {
+      toCanvas: (t: HTMLElement, o?: Record<string, unknown>) => Promise<HTMLCanvasElement>;
+    };
     const prev = el.style.transform;
     el.style.transform = 'none';
-    const canvas = await toCanvas(el, {
+    const canvas = await mod.toCanvas(el, {
       pixelRatio: 1240 / el.offsetWidth,
       backgroundColor: '#FBF3E4',
     });

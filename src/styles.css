@@ -14480,3 +14480,16 @@ section.ds-card > .ds-card-h {
 .ps-av svg { width: 150px; height: 150px; }
 .ps-foot { flex-direction: row; }
 .ps-site { margin-inline-start: auto; }
+
+/* البوستر: كل حاجة جوه هامش آمن، والاسم والرقم ما يلمسوش الحدود */
+.ps-sheet { box-sizing: border-box !important; overflow: hidden; }
+.ps-name { max-width: 100%; overflow-wrap: anywhere; padding: 0; margin-inline: 0; }
+.ps-count { max-width: 100%; overflow: hidden; }
+.ps-count b { font-size: 120px !important; line-height: 1 !important; }
+.ps-thanks, .ps-sub, .ps-month, .ps-label, .ps-site { max-width: 100%; }
+
+/* البوستر: اتجاه صريح وحدود واضحة للاسم والرقم */
+.ps-sheet { direction: rtl; }
+.ps-name, .ps-count, .ps-thanks, .ps-sub, .ps-head, .ps-top, .ps-foot { width: 100%; box-sizing: border-box; }
+.ps-name { padding-inline: 0 4px; }
+.ps-count { justify-content: flex-start; padding-inline: 0 4px; }
