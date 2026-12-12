@@ -4,6 +4,7 @@ import { AdminData, AdminOrder } from './admin-data';
 import { Store } from '../core/store';
 import { Toast } from '../core/toast';
 import { egp, n, pl } from '../core/format';
+import { supabase } from '../core/supabase';
 
 type Range = 'today' | 'week' | 'd30' | 'month' | 'custom';
 
@@ -34,10 +35,10 @@ type Method = { kind: string; label: string; icon: string; count: number; total:
       @if (range() === 'custom') {
         <div class="rep-dates">
           <label class="ds-field"><span>من</span>
-            <input type="date" class="ds-in" dir="ltr" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+            <input type="date" class="ds-in" dir="ltr" [ngModel]="from()" (ngModelChange)="from.set($event); onDates()" />
           </label>
           <label class="ds-field"><span>إلى</span>
-            <input type="date" class="ds-in" dir="ltr" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+            <input type="date" class="ds-in" dir="ltr" [ngModel]="to()" (ngModelChange)="to.set($event); onDates()" />
           </label>
         </div>
       }
@@ -111,7 +112,7 @@ type Method = { kind: string; label: string; icon: string; count: number; total:
             <h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7" /></svg>طلبات الفترة</h2>
             <span class="rep-pay-h">{{ cnt(s().orders) }}</span>
           </div>
-          @for (o of rows(); track o.id) {
+          @for (o of listRows(); track o.id) {
             <div class="rep-orow">
               <span class="rep-oic" [attr.data-k]="o.payment_method"><img [src]="'img/icons/' + icon(o.payment_method) + '.svg'" alt="" /></span>
               <span class="rep-omain">
@@ -125,6 +126,20 @@ type Method = { kind: string; label: string; icon: string; count: number; total:
               </span>
             </div>
           }
+
+          <div class="pg">
+            <span class="pg-info">صفحة {{ num(page()) }} من {{ num(pages()) }} · {{ num(total()) }} طلب</span>
+            <label class="pg-size">
+              <span>لكل صفحة</span>
+              <select class="ds-in" [value]="size()" (change)="setSize(val($event))">
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <button type="button" class="pg-btn" [disabled]="page() <= 1" (click)="go(page() - 1)">السابق</button>
+            <button type="button" class="pg-btn" [disabled]="page() >= pages()" (click)="go(page() + 1)">التالي</button>
+          </div>
         </section>
       }
     </div>
@@ -197,9 +212,97 @@ export class AdminReports {
   readonly to = signal(this.iso(new Date()));
   readonly busy = signal(false);
 
+  // ===== ترقيم من السيرفر: حجم الصفحة هو اللي بيحدد الاستعلام نفسه =====
+  readonly size = signal(20);
+  readonly page = signal(1);
+  readonly total = signal(0);
+  readonly listRows = signal<AdminOrder[]>([]);
+  readonly periodRows = signal<AdminOrder[]>([]);
+  readonly canceledCount = signal(0);
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.size())));
+  private seq = 0;
+
   constructor() {
     void this.data.ensure();
     void this.store.loadSettings();
+    void this.load();
+  }
+
+  val(e: Event): string {
+    return (e.target as HTMLSelectElement).value;
+  }
+
+  setSize(v: string) {
+    const s = Number(v) || 20;
+    if (s === this.size()) return;
+    this.size.set(s);
+    this.page.set(1);
+    void this.load();
+  }
+
+  go(p: number) {
+    const next = Math.min(Math.max(1, p), this.pages());
+    if (next === this.page()) return;
+    this.page.set(next);
+    void this.load();
+  }
+
+  onDates() {
+    this.page.set(1);
+    void this.load();
+  }
+
+  /**
+   * كل طلبات الفترة للإجماليات (بتتجاب على دفعات ١٠٠٠)، وصفحة واحدة للعرض
+   * بحجم الصفحة المختار — الاستعلام نفسه هو اللي بيتحدد بحجم الصفحة.
+   */
+  async load(): Promise<void> {
+    const sb: any = supabase;
+    if (!sb) return;
+    const [a, b] = this.bounds();
+    const isoA = new Date(a).toISOString();
+    const isoB = new Date(b).toISOString();
+    const size = this.size();
+    const page = Math.max(1, this.page());
+    const seq = ++this.seq;
+
+    const all: AdminOrder[] = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await sb
+        .from('orders')
+        .select('*')
+        .gte('created_at', isoA)
+        .lt('created_at', isoB)
+        .neq('status', 'canceled')
+        .order('created_at', { ascending: false })
+        .range(from, from + 999);
+      if (error) break;
+      const chunk = (data || []) as AdminOrder[];
+      all.push(...chunk);
+      if (chunk.length < 1000) break;
+    }
+
+    const p = await sb
+      .from('orders')
+      .select('*', { count: 'exact' })
+      .gte('created_at', isoA)
+      .lt('created_at', isoB)
+      .neq('status', 'canceled')
+      .order('created_at', { ascending: false })
+      .range((page - 1) * size, page * size - 1);
+
+    const c = await sb
+      .from('orders')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', isoA)
+      .lt('created_at', isoB)
+      .eq('status', 'canceled');
+
+    if (seq !== this.seq) return;
+    this.periodRows.set(all);
+    this.listRows.set((p.data || []) as AdminOrder[]);
+    this.total.set(typeof p.count === 'number' ? p.count : all.length);
+    this.canceledCount.set(typeof c.count === 'number' ? c.count : 0);
   }
 
   private iso(d: Date): string {
@@ -208,6 +311,8 @@ export class AdminReports {
 
   setRange(r: Range) {
     this.range.set(r);
+    this.page.set(1);
+    void this.load();
   }
 
   private readonly bounds = computed<[number, number]>(() => {
@@ -240,26 +345,11 @@ export class AdminReports {
     return `من ${this.from()} لـ ${this.to()}`;
   });
 
-  /** الطلبات في الفترة، من غير الملغي. */
-  readonly rows = computed<AdminOrder[]>(() => {
-    const [a, b] = this.bounds();
-    return this.data
-      .orders()
-      .filter((o) => {
-        const t = new Date(o.created_at).getTime();
-        return t >= a && t < b && o.status !== 'canceled';
-      })
-      .sort((x, y) => new Date(y.created_at).getTime() - new Date(x.created_at).getTime());
-  });
+  /** كل طلبات الفترة اللي جاية من السيرفر، من غير الملغي — عليها الإجماليات. */
+  readonly rows = computed<AdminOrder[]>(() => this.periodRows());
 
-  /** عدد الطلبات الملغية في الفترة (برّه الحساب). */
-  readonly canceled = computed(() => {
-    const [a, b] = this.bounds();
-    return this.data.orders().filter((o) => {
-      const t = new Date(o.created_at).getTime();
-      return t >= a && t < b && o.status === 'canceled';
-    }).length;
-  });
+  /** عدد الطلبات الملغية في الفترة (برّه الحساب) — عدّ من السيرفر. */
+  readonly canceled = computed(() => this.canceledCount());
 
   readonly s = computed(() => {
     const rows = this.rows();
