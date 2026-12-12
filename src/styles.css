@@ -15243,3 +15243,10 @@ app-money {
 .cs2 {
   padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
+
+/* إيصال التحويل في شاشة الدليفري: نفس شكل الكاشير */
+.cv-card .cs2-shot,
+.sh-shot {
+  display: block;
+  margin: 8px 0 0;
+}

@@ -525,7 +525,7 @@ export class CashierPage implements OnDestroy {
     const { data } = await supabase
       .from('orders')
       .select(
-        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at,courier_id',
+        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at,delivered_at,courier_id',
       )
       .in('status', ['pending_payment', 'new', 'confirmed', 'done'])
       .order('created_at', { ascending: true })

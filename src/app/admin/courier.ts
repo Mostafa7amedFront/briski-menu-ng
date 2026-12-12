@@ -27,6 +27,7 @@ type Job = {
   items: { name: string; q: number; price: number }[];
   total: number;
   payment_method: string;
+  receipt_url?: string | null;
   status: string;
   created_at: string;
   delivered_at?: string | null;
@@ -314,6 +315,14 @@ const STEPS = [
         </div>
 
         <div class="sh-foot">
+          @if (o.receipt_url) {
+            <a class="cs2-shot sh-shot" [href]="shot(o)" target="_blank" rel="noopener">
+              @if (shot(o)) {
+                <img [src]="shot(o)" alt="إيصال التحويل" />
+              }
+              <em>إيصال التحويل — افتحه بحجمه</em>
+            </a>
+          }
           <div class="sh-total">
             <span>{{ pay(o.payment_method) }}</span>
             <b><app-money [v]="o.total" /></b>
@@ -493,6 +502,7 @@ export class CourierPage implements OnDestroy {
       return;
     }
     this.jobs.set((data ?? []) as Job[]);
+    void this.loadShots();
     // لو الشيت مفتوح، بنحدّث بياناته من القايمة الجديدة
     const open = this.sel();
     if (open) {
@@ -581,6 +591,28 @@ export class CourierPage implements OnDestroy {
     const i = this.stepOf(status);
     if (i <= 0) return 'طلب جديد';
     return this.steps[Math.min(i, 3) - 1].t;
+  }
+
+  /** صور إيصالات الإنستاباي/فودافون — نفس طريقة الكاشير والأدمن */
+  readonly shots = signal<Record<string, string>>({});
+
+  private async loadShots() {
+    if (!supabase) return;
+    const have = this.shots();
+    const todo = this.jobs().filter((j) => j.receipt_url && !have[j.id]);
+    if (!todo.length) return;
+    const next = { ...have };
+    for (const j of todo) {
+      const { data } = await supabase.storage
+        .from('receipts')
+        .createSignedUrl(j.receipt_url as string, 900);
+      if (data?.signedUrl) next[j.id] = data.signedUrl;
+    }
+    this.shots.set(next);
+  }
+
+  shot(o: Job): string {
+    return this.shots()[o.id] ?? '';
   }
 
   /** مجموع الأصناف قبل التوصيل */
