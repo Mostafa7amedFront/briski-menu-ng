@@ -14589,7 +14589,7 @@ section.ds-card > .ds-card-h {
 .cd-sheet[data-design='flat'] .cd-flat-bottom {
   position: absolute; inset-inline: 0; bottom: 0; height: 318px;
   background: #4a0510; color: #f7efdf;
-  padding: 32px 34px 24px;
+  padding: 32px 40px 24px;
 }
 .cd-sheet[data-design='flat'] .cd-flat-perf {
   position: absolute; inset-inline: 22px; top: 0; height: 0;
@@ -14634,4 +14634,35 @@ section.ds-card > .ds-card-h {
     flex: 1 1 calc(50% - 3px) !important; min-width: 0 !important;
     justify-content: center; font-size: 12px !important; padding: 7px 6px !important;
   }
+}
+
+/* ===== فلات كلاسيك: كل عنصر يبدأ من نفس خط اللوجو، ومسافة يسار مساوية ===== */
+.cd-sheet[data-design='classic'] { background: #f7efdf; }
+.cd-sheet[data-design='classic'] .cd-cl {
+  position: absolute; inset: 0;
+  padding: 32px 40px 26px;
+  display: flex; flex-direction: column;
+  gap: 12px;
+}
+.cd-sheet[data-design='classic'] .cd-cl-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.cd-sheet[data-design='classic'] .cd-logo { width: 118px; height: auto; }
+.cd-sheet[data-design='classic'] .cd-cl-disc { display: flex; flex-direction: column; align-items: flex-start; margin-top: 6px; }
+.cd-sheet[data-design='classic'] .cd-cl-disc .cd-disc-n { font-size: 84px; }
+.cd-sheet[data-design='classic'] .cd-cl-line {
+  margin: 0; font-size: 17px; font-weight: 800; color: #5a4632; line-height: 1.5; text-align: start;
+}
+.cd-sheet[data-design='classic'] .cd-cl-dash { border-top: 2px dashed #c9a227; margin: 4px 0; }
+.cd-sheet[data-design='classic'] .cd-code-l { margin: 0; }
+.cd-sheet[data-design='classic'] .cd-code { font-size: 46px; }
+.cd-sheet[data-design='classic'] .cd-dates { margin-top: 0; }
+.cd-sheet[data-design='classic'] .cd-cl-qr { display: flex; align-items: center; gap: 12px; }
+.cd-sheet[data-design='classic'] .cd-qr-tile { display: grid; place-items: center; background: #fff; border-radius: 12px; padding: 6px; }
+.cd-sheet[data-design='classic'] .cd-qr-tile .cd-qr { width: 84px; height: 84px; border-radius: 6px; }
+.cd-sheet[data-design='classic'] .cd-scan { font-size: 13px; font-weight: 800; color: #6b5744; line-height: 1.4; }
+.cd-sheet[data-design='classic'] .cd-cl-foot {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid #e6d9c2;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; font-weight: 700; color: #8a7767;
 }

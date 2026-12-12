@@ -3,7 +3,7 @@ import { AdminConfig } from './admin-config';
 import { Toast } from '../core/toast';
 import { n } from '../core/format';
 
-type Design = 'ticket' | 'wedge' | 'flat' | 'band';
+type Design = 'ticket' | 'wedge' | 'flat' | 'band' | 'classic';
 
 const SITE = 'briski-eg.vercel.app';
 
@@ -145,6 +145,34 @@ const SITE = 'briski-eg.vercel.app';
               </div>
             }
 
+            <!-- ===== 5) فلات كلاسيك: نفس الكارت القديم، وكل حاجة على خط واحد مع اللوجو ===== -->
+            @if (design() === 'classic') {
+              <span class="cd-goldbar"></span>
+              <div class="cd-cl">
+                <div class="cd-cl-top">
+                  <img class="cd-logo" src="img/logo-wine.png" alt="بريسكي" />
+                  <span class="cd-kicker">تيكت خصم · {{ monthName() }}</span>
+                </div>
+                <div class="cd-cl-disc">
+                  <span class="cd-disc-t">خصم</span>
+                  <b class="cd-disc-n">{{ valueText(current()!) }}</b>
+                </div>
+                <p class="cd-cl-line">على كل الأوردرات<br />من الموقع والتطبيق</p>
+                <div class="cd-cl-dash"></div>
+                <span class="cd-code-l">كود الخصم</span>
+                <b class="cd-code" [style.font-size.px]="codeSize()">{{ current()!.code }}</b>
+                <span class="cd-dates">{{ datesText() }}</span>
+                <div class="cd-cl-qr">
+                  <span class="cd-qr-tile"><img class="cd-qr" src="img/qr-app.png" alt="QR" /></span>
+                  <span class="cd-scan">امسح الكود<br />واشتري من الموقع</span>
+                </div>
+                <div class="cd-cl-foot">
+                  <span class="cd-site-in">{{ site }}</span>
+                  <span class="cd-foot-in">اكتب الكود في صفحة الأوردر</span>
+                </div>
+              </div>
+            }
+
             <!-- ===== 4) كارت كريمي على نبيتي بشريطة كود ===== -->
             @if (design() === 'band') {
               <div class="cd-card4">
@@ -187,6 +215,7 @@ export class AdminCouponCards {
     { id: 'wedge', name: 'وتد نبيتي' },
     { id: 'flat', name: 'فلات دهبي' },
     { id: 'band', name: 'شريطة كود' },
+    { id: 'classic', name: 'فلات كلاسيك' },
   ];
 
   readonly design = signal<Design>('ticket');
