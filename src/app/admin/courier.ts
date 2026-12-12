@@ -15,6 +15,7 @@ import { egp, n } from '../core/format';
 import { waHref } from '../core/phone';
 import { AdminAuth } from './admin-auth';
 import { Push } from '../core/push';
+import { Money } from '../ui/money';
 
 type Job = {
   id: string;
@@ -46,6 +47,7 @@ const STEPS = [
  */
 @Component({
   selector: 'app-courier',
+  imports: [Money],
   template: `
     <div class="drv">
       <header class="drv-head">
@@ -249,6 +251,30 @@ const STEPS = [
             }
           </div>
 
+          <!-- أصناف الطلب: كل صنف بسعره، والمجموع والتوصيل والإجمالي تحته -->
+          <div class="sh-bill">
+            <b class="sh-bill-h">أصناف الطلب</b>
+            @for (l of o.items; track $index) {
+              <div class="sh-bill-row">
+                <span class="sh-bill-n"><i>{{ num(l.q) }}×</i> {{ l.name }}</span>
+                <span class="sh-bill-p"><app-money [v]="l.q * l.price" /></span>
+              </div>
+            }
+            <div class="sh-bill-sep"></div>
+            <div class="sh-bill-row sub">
+              <span>المجموع</span>
+              <span><app-money [v]="subtotal(o)" /></span>
+            </div>
+            <div class="sh-bill-row sub">
+              <span>التوصيل</span>
+              <span><app-money [v]="deliveryFee(o)" /></span>
+            </div>
+            <div class="sh-bill-row grand">
+              <span>الإجمالي</span>
+              <span><app-money [v]="o.total" /></span>
+            </div>
+          </div>
+
           <!-- مفيش خريطة جوّه الشيت: العنوان مكتوب فوق، والزرار بيفتحه في تطبيق الخرائط -->
           <a class="sh-map-open" [href]="maps(o)" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -298,7 +324,7 @@ const STEPS = [
         <div class="sh-foot">
           <div class="sh-total">
             <span>{{ pay(o.payment_method) }}</span>
-            <b>{{ price(o.total) }}</b>
+            <b><app-money [v]="o.total" /></b>
           </div>
 
           <!-- حالة الطلب: اسم العميل + الخطوات + الشكل اللي بيمشي -->
@@ -548,6 +574,16 @@ export class CourierPage implements OnDestroy {
     const i = this.stepOf(status);
     if (i <= 0) return 'طلب جديد';
     return this.steps[Math.min(i, 3) - 1].t;
+  }
+
+  /** مجموع الأصناف قبل التوصيل */
+  subtotal(o: Job): number {
+    return (o.items ?? []).reduce((s, l) => s + Number(l.q || 0) * Number(l.price || 0), 0);
+  }
+
+  /** فرق التوصيل = الإجمالي − مجموع الأصناف */
+  deliveryFee(o: Job): number {
+    return Math.max(0, Math.round(Number(o.total || 0) - this.subtotal(o)));
   }
 
   /** مكان الشكل على الخط: 0 عند أول نقطة و1 عند آخرها (نقط الخطوات مش أطراف الكارت) */

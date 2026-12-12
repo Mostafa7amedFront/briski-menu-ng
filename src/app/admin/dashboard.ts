@@ -4,6 +4,7 @@ import { AdminData } from './admin-data';
 import { AdminConfig } from './admin-config';
 import { AdminAuth } from './admin-auth';
 import { Skeleton } from '../ui/skeleton';
+import { Money } from '../ui/money';
 import { arDate, arWhen, egp, n } from '../core/format';
 
 type Card = {
@@ -13,13 +14,14 @@ type Card = {
   title: string;
   sub: string;
   value: string;
+  money?: boolean;
   lines?: { label: string; value: string }[];
   days: number[];
 };
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, Skeleton],
+  imports: [RouterLink, Skeleton, Money],
   template: `
     <div class="adm-page">
       <section class="x-hero">
@@ -53,7 +55,13 @@ type Card = {
                 </div>
               </div>
               <div class="x-sc-bot">
-                <b class="x-card-val">{{ c.value }}</b>
+                <b class="x-card-val">
+                  @if (c.money) {
+                    <app-money [v]="c.value" />
+                  } @else {
+                    {{ c.value }}
+                  }
+                </b>
                 <div class="x-spark" aria-hidden="true">
                   @for (d of c.days; track $index) { <i [style.height.%]="d * 100"></i> }
                 </div>
@@ -164,14 +172,14 @@ export class AdminDashboard {
 
     return [
       { key: 'orders', icon: 'orders', tone: 'sand', sub: 'خلال الفترة المحددة', title: 'إجمالي الطلبات', value: n(all.length), days: this.daily(() => 1) },
-      { key: 'revenue', icon: 'revenue', tone: 'rose', sub: 'بدون الطلبات الملغية', title: 'إجمالي المبيعات', value: this.price(revenue), days: this.daily((o) => Number(o.total || 0)) },
+      { key: 'revenue', icon: 'revenue', tone: 'rose', sub: 'بدون الطلبات الملغية', title: 'إجمالي المبيعات', value: n(revenue), money: true, days: this.daily((o) => Number(o.total || 0)) },
       { key: 'today', icon: 'calendar', tone: 'mint', sub: 'من أول اليوم', title: 'طلبات النهاردة', value: n(today), days: this.daily(() => 1) },
-      { key: 'avg', icon: 'avg', tone: 'rose', sub: 'لكل طلب عليه مبيعات', title: 'متوسط الطلب', value: this.price(live.length ? Math.round(revenue / live.length) : 0), days: this.daily((o) => Number(o.total || 0)) },
-      { key: 'cash', icon: 'cash', tone: 'mint', sub: 'كاش اتدفع فعليًا', title: 'المبلغ المحصّل', value: this.price(cash), days: this.daily((o) => (o.payment_method === 'cod' ? Number(o.total || 0) : 0)) },
-      { key: 'instapay', icon: 'instapay', tone: 'mint', sub: 'إجمالي التحويلات', title: 'إنستاباي', value: this.price(byKind('instapay')), days: this.daily((o) => (o.payment_method === 'instapay' ? Number(o.total || 0) : 0)) },
-      { key: 'vodafone', icon: 'vodafone', tone: 'sand', sub: 'إجمالي التحويلات', title: 'فودافون كاش', value: this.price(byKind('vodafone')), days: this.daily((o) => (o.payment_method === 'vodafone' ? Number(o.total || 0) : 0)) },
+      { key: 'avg', icon: 'avg', tone: 'rose', sub: 'لكل طلب عليه مبيعات', title: 'متوسط الطلب', value: n(live.length ? Math.round(revenue / live.length) : 0), money: true, days: this.daily((o) => Number(o.total || 0)) },
+      { key: 'cash', icon: 'cash', tone: 'mint', sub: 'كاش اتدفع فعليًا', title: 'المبلغ المحصّل', value: n(cash), money: true, days: this.daily((o) => (o.payment_method === 'cod' ? Number(o.total || 0) : 0)) },
+      { key: 'instapay', icon: 'instapay', tone: 'mint', sub: 'إجمالي التحويلات', title: 'إنستاباي', value: n(byKind('instapay')), money: true, days: this.daily((o) => (o.payment_method === 'instapay' ? Number(o.total || 0) : 0)) },
+      { key: 'vodafone', icon: 'vodafone', tone: 'sand', sub: 'إجمالي التحويلات', title: 'فودافون كاش', value: n(byKind('vodafone')), money: true, days: this.daily((o) => (o.payment_method === 'vodafone' ? Number(o.total || 0) : 0)) },
       { key: 'units', icon: 'units', tone: 'mint', sub: 'عدد الأصناف', title: 'الوحدات المباعة', value: n(units), days: this.daily((o) => (o.items ?? []).reduce((x: number, l: any) => x + Number(l.q || 0), 0)) },
-      { key: 'discount', icon: 'discount', tone: 'rose', sub: 'كوبونات وخصومات', title: 'إجمالي الخصومات', value: this.price(discounts), days: this.daily((o) => Number(o.discount || 0)) },
+      { key: 'discount', icon: 'discount', tone: 'rose', sub: 'كوبونات وخصومات', title: 'إجمالي الخصومات', value: n(discounts), money: true, days: this.daily((o) => Number(o.discount || 0)) },
       { key: 'customers', icon: 'customers', tone: 'sand', sub: 'أرقام مختلفة', title: 'العملاء', value: n(customers), days: this.daily(() => 1) },
     ];
   });

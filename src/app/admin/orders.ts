@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Money } from '../ui/money';
 import { waHref } from '../core/phone';
 import { AdminData, AdminOrder } from './admin-data';
 import { arWhen, egp, n } from '../core/format';
@@ -8,7 +9,7 @@ import { supabase } from '../core/supabase';
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [RouterLink],
+  imports: [RouterLink, Money],
   template: `
     <div class="lst">
       <div class="lst-ban">
@@ -76,7 +77,7 @@ import { supabase } from '../core/supabase';
                 }
               </span>
               <span class="lst-side">
-                <span class="lst-total">{{ price(o.total) }}</span>
+                <span class="lst-total"><app-money [v]="o.total" /></span>
                 <span class="lst-chip" [attr.data-s]="o.status">{{ statusLabel(o.status) }}</span>
               </span>
             </div>

@@ -13,6 +13,7 @@ import { supabase } from '../core/supabase';
 import { egp, n } from '../core/format';
 import { AdminAuth } from '../admin/admin-auth';
 import { Push } from '../core/push';
+import { Money } from '../ui/money';
 
 type Row = {
   id: string;
@@ -38,6 +39,7 @@ type Courier = { id: string; name: string };
  */
 @Component({
   selector: 'app-cashier-page',
+  imports: [Money],
   template: `
     <div class="cs2">
       <header class="cs2-head">
@@ -74,7 +76,7 @@ type Courier = { id: string; name: string };
         </div>
         <div class="cs2-num">
           <span>إجمالي المبيعات</span>
-          <b>{{ price(totalToday()) }}</b>
+          <b><app-money [v]="totalToday()" /></b>
         </div>
       </div>
 

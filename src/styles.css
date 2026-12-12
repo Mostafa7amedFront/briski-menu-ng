@@ -15127,3 +15127,92 @@ section.ds-card > .ds-card-h {
   flex: 0 0 auto;
   min-width: 0;
 }
+
+/* ---------- الجنيه على نفس سطر الرقم ---------- */
+app-money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.mv {
+  font-variant-numeric: tabular-nums;
+}
+
+.mu {
+  font-style: normal;
+  font-size: 0.72em;
+  font-weight: 800;
+  opacity: 0.9;
+  line-height: 1;
+}
+
+/* ---------- كارت أصناف الطلب في شيت الدليفري ---------- */
+.sh-bill {
+  background: #fff;
+  border: 1px solid #eee2d2;
+  border-radius: 16px;
+  padding: 12px 14px 10px;
+}
+
+.sh-bill-h {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.sh-bill-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: #3a2a22;
+}
+
+.sh-bill-n {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sh-bill-n i {
+  font-style: normal;
+  font-weight: 900;
+  color: var(--m);
+  margin-inline-end: 2px;
+}
+
+.sh-bill-p {
+  flex: none;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sh-bill-sep {
+  height: 1px;
+  background: repeating-linear-gradient(to right, #e6d8c3 0 6px, transparent 6px 12px);
+  margin: 7px 0 5px;
+}
+
+.sh-bill-row.sub {
+  font-size: 12.5px;
+  color: #7a6a5c;
+  padding: 3px 0;
+}
+
+.sh-bill-row.grand {
+  margin-top: 5px;
+  padding-top: 9px;
+  border-top: 1px solid #f0e6d8;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--m);
+}
+
+.sh-bill-row.grand .mv {
+  font-size: 1em;
+}
