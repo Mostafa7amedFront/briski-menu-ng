@@ -141,8 +141,7 @@ export class AdminOfferCards {
   private async loadImgs(): Promise<void> {
     const urls = new Set<string>();
     for (const o of this.data.offers()) if (o.image_url) urls.add(o.image_url);
-    urls.add('img/plate1.jpg');
-    urls.add('img/placeholder.jpg');
+    urls.add('img/logo-white.png');
     for (const u of urls) {
       if (this.imgs.has(u)) continue;
       this.imgs.set(u, await this.loadImg(u));
@@ -159,21 +158,7 @@ export class AdminOfferCards {
     });
   }
 
-  private imgFor(o: AdminOffer): HTMLImageElement | null {
-    return (o.image_url ? this.imgs.get(o.image_url) : null) ?? this.imgs.get('img/plate1.jpg') ?? null;
-  }
 
-  private oldTotal(o: AdminOffer): number {
-    const items = this.data.items();
-    return (o.items ?? []).reduce((s, it) => {
-      const p = items.find((x) => x.name === it.name);
-      return s + (p?.price || 0) * it.q;
-    }, 0);
-  }
-
-  private saving(o: AdminOffer): number {
-    return Math.max(0, this.oldTotal(o) - Number(o.price || 0));
-  }
 
   // ===== أدوات رسم =====
 
@@ -287,200 +272,139 @@ export class AdminOfferCards {
     g.direction = 'rtl';
   }
 
-  // ===== التصميم ١: عرض واحد =====
-
-  private drawOne(g: CanvasRenderingContext2D, o: AdminOffer): void {
-    this.base(g);
-    const cx = M;
-    const cy = M;
-    const cw = W - M * 2;
-    const ch = H - M * 2;
-    const imgH = 700;
-
-    g.fillStyle = WHITE;
-    this.rr(g, cx, cy, cw, ch, 34);
+  /** النجمة الدهبي اللي شايلة اسم العرض — نفسها في النسختين. */
+  private burst(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number): void {
+    const n = 60;
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const r = i % 2 === 0 ? 1 : 0.76;
+      const x = cx + Math.cos(a) * rx * r;
+      const y = cy + Math.sin(a) * ry * r;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fillStyle = WINE;
     g.fill();
-    g.strokeStyle = LINE;
-    g.lineWidth = 3;
-    this.rr(g, cx, cy, cw, ch, 34);
+    g.strokeStyle = GOLD;
+    g.lineWidth = Math.max(3, rx * 0.022);
     g.stroke();
+  }
 
-    // الصورة
-    this.clip(g, cx, cy, cw, imgH, 34);
-    const im = this.imgFor(o);
-    if (im) g.drawImage(im, cx, cy, cw, imgH);
-    else {
-      g.fillStyle = '#eadfcd';
-      g.fillRect(cx, cy, cw, imgH);
-    }
-    g.restore();
+  /**
+   * بلوك العرض — مفيش صورة خالص: النجمة فوق شايلة اسم العرض، وتحتها السعر
+   * وسطر المكونات. نفس البلوك بالظبط في نسخة العرض الواحد وفي نسخة كل العروض،
+   * بيتغيّر مقاسه بس — نفس النسب، نفس الشكل.
+   */
+  private block(g: CanvasRenderingContext2D, o: AdminOffer, x: number, y: number, w: number, h: number): void {
+    const cx = x + w / 2;
+    const ry = Math.min(h * 0.2, w * 0.17);
+    const rx = ry / 0.4;
+    const by = y + h * 0.28;
+    this.burst(g, cx, by, rx, ry);
 
-    // شرايط الصورة: «عرض» يمين، و«وفّر» شمال
-    this.pill(g, 'عرض', cx + cw - 26, cy + 26, WINE, WHITE, 30, 58);
-    const save = this.saving(o);
-    if (save > 0) {
-      const t = `وفّر ${ar(Math.round(save))} ج.م`;
-      g.font = `900 30px Cairo, system-ui, sans-serif`;
-      const tw = g.measureText(t).width;
-      const pw = tw + 60;
-      g.fillStyle = GOLD;
-      this.rr(g, cx + 26, cy + 26, pw, 58, 29);
-      g.fill();
-      g.fillStyle = '#3a1402';
-      g.textAlign = 'left';
-      g.fillText(t, cx + 26 + 30, cy + 26 + 29 + 11);
-    }
-
-    // الاسم
-    const pad = 44;
-    const bodyW = cw - pad * 2;
-    let y = cy + imgH + 96;
-    g.direction = 'rtl';
-    g.textAlign = 'right';
     const title = (o.title || 'عرض بريسكي').trim();
-    const tSize = this.fit(g, title, bodyW, 66, 40);
-    g.fillStyle = WINE;
-    g.font = `900 ${tSize}px Cairo, system-ui, sans-serif`;
-    g.fillText(title, cx + cw - pad, y);
-
-    // المنتجات
-    const itemsText = (o.items ?? []).map((i) => `${ar(i.q)} ${i.name}`).join(' + ') || 'من غير منتجات';
-    g.font = `700 34px Cairo, system-ui, sans-serif`;
-    g.fillStyle = MUTED;
-    const lines = this.wrap(g, itemsText, bodyW, 2);
-    y += 62;
-    for (const ln of lines) {
-      y += 46;
-      g.fillText(ln, cx + cw - pad, y);
-    }
-
-    // السعر — بيتحرك مع المحتوى، مش مربوط بقاع الكارت
-    const priceY = Math.min(y + 168, cy + ch - 168 - 60);
+    const tSize = this.fit(g, title, rx * 1.3, Math.round(ry * 0.8), 12);
     g.direction = 'rtl';
-    g.textAlign = 'right';
-    g.fillStyle = WINE;
-    g.font = `900 88px Cairo, system-ui, sans-serif`;
-    const priceText = ar(Math.round(Number(o.price || 0)));
-    g.fillText(priceText, cx + cw - pad, priceY);
-    const pw2 = g.measureText(priceText).width;
-    g.font = `800 40px Cairo, system-ui, sans-serif`;
-    g.fillText('ج.م', cx + cw - pad - pw2 - 14, priceY);
-    const cw2 = g.measureText('ج.م').width;
-    const old = this.oldTotal(o);
-    if (old > Number(o.price || 0)) {
-      const oldText = ar(Math.round(old));
-      g.font = `700 38px Cairo, system-ui, sans-serif`;
-      g.fillStyle = OLD;
-      const ox = cx + cw - pad - pw2 - cw2 - 40;
-      g.fillText(oldText, ox, priceY - 6);
-      const ow = g.measureText(oldText).width;
-      g.strokeStyle = OLD;
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(ox, priceY - 20);
-      g.lineTo(ox - ow, priceY - 20);
-      g.stroke();
-    }
+    g.textAlign = 'center';
+    g.fillStyle = WHITE;
+    g.font = `900 ${tSize}px Cairo, system-ui, sans-serif`;
+    g.fillText(title, cx, by + tSize * 0.34);
 
-    // الفوتر
-    this.footer(g, cx, cy + ch - 168, cw, 168, 34);
+    const price = ar(Math.round(Number(o.price || 0)));
+    const pSize = Math.round(ry * 0.62);
+    g.fillStyle = WINE;
+    g.font = `900 ${pSize}px Cairo, system-ui, sans-serif`;
+    g.fillText(`${price} ج.م`, cx, y + h * 0.64);
+
+    const itemsText = (o.items ?? []).map((i) => `${ar(i.q)} ${i.name}`).join(' + ') || 'من غير منتجات';
+    const iSize = Math.round(ry * 0.27);
+    g.font = `700 ${iSize}px Cairo, system-ui, sans-serif`;
+    g.fillStyle = MUTED;
+    const lines = this.wrap(g, itemsText, w * 0.92, 2);
+    let ly = y + h * 0.8;
+    for (const ln of lines) {
+      g.fillText(ln, cx, ly);
+      ly += iSize * 1.55;
+    }
+  }
+
+  /** هيدر الورقة: اللوجو يمين و«العروض» شمال. */
+  private sheetHead(g: CanvasRenderingContext2D): number {
+    const P = 26;
+    const hh = 150;
+    this.clip(g, P, P, W - P * 2, hh, 26);
+    g.fillStyle = WINE;
+    g.fillRect(P, P, W - P * 2, hh);
+    g.restore();
+    const logo = this.imgs.get('__logo__');
+    if (logo) {
+      const lh = 74;
+      const lw = (logo.width / logo.height) * lh;
+      g.drawImage(logo, W - P - 44 - lw, P + (hh - lh) / 2, lw, lh);
+    }
+    g.direction = 'rtl';
+    g.textAlign = 'left';
+    g.fillStyle = WHITE;
+    g.font = '900 48px Cairo, system-ui, sans-serif';
+    g.fillText('العروض', P + 44, P + hh / 2 + 16);
+    return P + hh;
+  }
+
+  private sheet(g: CanvasRenderingContext2D): void {
+    this.base(g);
+    g.fillStyle = WINE;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = CREAM;
+    this.rr(g, 26, 26, W - 52, H - 52, 26);
+    g.fill();
+  }
+
+  // ===== التصميم ١: عرض واحد =====
+  private drawOne(g: CanvasRenderingContext2D, o: AdminOffer): void {
+    this.sheet(g);
+    const P = 26;
+    const headBottom = this.sheetHead(g);
+    const footTop = H - P - 190;
+    const top = headBottom + 40;
+    const area = footTop - 30 - top;
+    const h = Math.min(area, 820);
+    const w = Math.min(W - P * 2 - 80, 940);
+    this.block(g, o, (W - w) / 2, top + (area - h) / 2, w, h);
+    this.footer(g, P + 20, footTop, W - P * 2 - 40, 170, 22);
   }
 
   // ===== التصميم ٢: كل العروض =====
-
-  private mini(g: CanvasRenderingContext2D, o: AdminOffer, x: number, y: number, w: number, h: number): void {
-    g.fillStyle = WHITE;
-    this.rr(g, x, y, w, h, 26);
-    g.fill();
-    g.strokeStyle = LINE;
-    g.lineWidth = 3;
-    this.rr(g, x, y, w, h, 26);
-    g.stroke();
-
-    const imgH = Math.round(h * 0.56);
-    this.clip(g, x, y, w, imgH, 26);
-    const im = this.imgFor(o);
-    if (im) g.drawImage(im, x, y, w, imgH);
-    else {
-      g.fillStyle = '#eadfcd';
-      g.fillRect(x, y, w, imgH);
-    }
-    g.restore();
-
-    this.pill(g, 'عرض', x + w - 16, y + 16, WINE, WHITE, 22, 44);
-
-    const pad = 26;
-    const bw = w - pad * 2;
-    let ty = y + imgH + 62;
-    g.direction = 'rtl';
-    g.textAlign = 'right';
-    const title = (o.title || 'عرض').trim();
-    const ts = this.fit(g, title, bw, 40, 26);
-    g.fillStyle = WINE;
-    g.font = `900 ${ts}px Cairo, system-ui, sans-serif`;
-    g.fillText(title, x + w - pad, ty);
-
-    g.font = `700 25px Cairo, system-ui, sans-serif`;
-    g.fillStyle = MUTED;
-    const itemsText = (o.items ?? []).map((i) => `${ar(i.q)} ${i.name}`).join(' + ') || '';
-    const ln = this.wrap(g, itemsText, bw, 1);
-    if (ln.length) g.fillText(ln[0], x + w - pad, ty + 40);
-
-    g.font = `900 44px Cairo, system-ui, sans-serif`;
-    g.fillStyle = WINE;
-    const pt = ar(Math.round(Number(o.price || 0)));
-    g.fillText(pt, x + w - pad, y + h - 30);
-    const pwid = g.measureText(pt).width;
-    g.font = `800 26px Cairo, system-ui, sans-serif`;
-    g.fillText('ج.م', x + w - pad - pwid - 10, y + h - 30);
-  }
-
   private drawAll(g: CanvasRenderingContext2D, list: AdminOffer[]): void {
-    this.base(g);
-    const top = 118;
-    g.direction = 'rtl';
-    g.textAlign = 'right';
-    g.fillStyle = WINE;
-    g.font = '900 68px Cairo, system-ui, sans-serif';
-    g.fillText('عروض بريسكي', W - M, top + 40);
-    g.fillStyle = MUTED;
-    g.font = '700 32px Cairo, system-ui, sans-serif';
-    g.fillText('كل العروض اللي على الموقع في مكان واحد', W - M, top + 104);
-
-    const areaTop = top + 168;
-    const areaBottom = H - M - 200;
-    const gap = 26;
-    const colW = (W - M * 2 - gap) / 2;
-
-    if (!list.length) {
+    this.sheet(g);
+    const P = 26;
+    const headBottom = this.sheetHead(g);
+    const footTop = H - P - 190;
+    const top = headBottom + 34;
+    const area = footTop - 24 - top;
+    const shown = Math.min(list.length, 3);
+    const gap = 22;
+    const cw = Math.min(W - P * 2 - 80, 940);
+    const ch = shown ? (area - gap * (shown - 1)) / shown : area;
+    if (!shown) {
+      g.direction = 'rtl';
+      g.textAlign = 'center';
       g.fillStyle = MUTED;
-      g.font = '700 34px Cairo, system-ui, sans-serif';
-      g.fillText('مفيش عروض مضافة', W - M, areaTop + 60);
-    } else if (list.length === 1) {
-      const cw = 640;
-      const ch = areaBottom - areaTop;
-      this.mini(g, list[0], W - M - cw, areaTop, cw, Math.min(ch, 720));
-    } else {
-      const rows = Math.min(2, Math.ceil(list.length / 2));
-      const cardH = (areaBottom - areaTop - gap * (rows - 1)) / rows;
-      const shown = Math.min(list.length, 4);
-      for (let i = 0; i < shown; i++) {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const inRow = Math.min(2, shown - row * 2);
-        // كارت لوحده في آخر صف بيتوسّط
-        const x = inRow === 1 ? (W - colW) / 2 : W - M - colW - col * (colW + gap);
-        const y = areaTop + row * (cardH + gap);
-        this.mini(g, list[i], x, y, colW, cardH);
-      }
-      if (list.length > 4) {
-        g.fillStyle = MUTED;
-        g.font = '700 28px Cairo, system-ui, sans-serif';
-        g.fillText(`+ ${ar(list.length - 4)} عرض كمان على الموقع`, W - M, areaBottom + 42);
-      }
+      g.font = '700 36px Cairo, system-ui, sans-serif';
+      g.fillText('مفيش عروض مضافة', W / 2, top + 80);
     }
-
-    this.footer(g, M, H - M - 168, W - M * 2, 168, 30);
+    for (let i = 0; i < shown; i++) {
+      this.block(g, list[i], (W - cw) / 2, top + i * (ch + gap), cw, ch);
+    }
+    if (list.length > shown) {
+      g.direction = 'rtl';
+      g.textAlign = 'center';
+      g.fillStyle = MUTED;
+      g.font = '700 24px Cairo, system-ui, sans-serif';
+      g.fillText(`+ ${ar(list.length - shown)} عرض كمان على الموقع`, W / 2, footTop - 6);
+    }
+    this.footer(g, P + 20, footTop, W - P * 2 - 40, 170, 22);
   }
 
   private draw(): void {
@@ -488,10 +412,17 @@ export class AdminOfferCards {
     if (!canvas) return;
     const g = canvas.getContext('2d');
     if (!g) return;
-    // الـ QR بيتحمّل كصورة عشان يترسم في الفوتر
+    // الـ QR واللوجو بيتحمّلوا كصور عشان يترسموا
     if (this.qrUrl && !this.imgs.has('__qr__')) {
       this.loadImg(this.qrUrl).then((im) => {
         this.imgs.set('__qr__', im);
+        this.draw();
+      });
+      return;
+    }
+    if (!this.imgs.has('__logo__')) {
+      this.loadImg('img/logo-white.png').then((im) => {
+        this.imgs.set('__logo__', im);
         this.draw();
       });
       return;

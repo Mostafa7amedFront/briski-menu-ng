@@ -14517,3 +14517,19 @@ section.ds-card > .ds-card-h {
   border-radius: 8px; box-shadow: 0 12px 40px rgba(42, 26, 20, .2);
   background: #fbf4e8;
 }
+
+/* ===== كارت العرض في المنيو: نجمة دهبي واسم العرض، من غير صورة ===== */
+.ocard-starwrap {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 104px; padding: 20px 22px 12px;
+}
+.ocard-burst {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 92%; height: 82%; overflow: visible;
+}
+.ocard-burst path { fill: var(--m, #630716); stroke: var(--g, #f2a71b); stroke-width: 3; }
+.ocard-star-name {
+  position: relative; z-index: 1; margin: 0; color: #fff; font-weight: 900;
+  font-size: 18px; line-height: 1.25; text-align: center; max-width: 74%;
+}
+.ocard-body { padding: 6px 14px 14px; }
