@@ -183,6 +183,8 @@ export class AdminPoster {
   private loadImg(src: string): Promise<HTMLImageElement | null> {
     return new Promise((done) => {
       const img = new Image();
+      // صور الـstorage بتيجي من دومين تاني: لازم CORS عشان الـcanvas يفضل ينفع يتصدّر
+      if (/^https?:/i.test(src)) img.crossOrigin = 'anonymous';
       img.onload = () => done(img);
       img.onerror = () => done(null);
       img.src = src;
@@ -229,6 +231,8 @@ export class AdminPoster {
 
   private async redraw(): Promise<void> {
     await this.loadPhoto();
+    // نلغي البصمة عشان الرسمة القديمة (من غير صورة) ما تمنعش إعادة الرسم بالصورة
+    this.drawnFor = '';
     this.draw();
   }
 
