@@ -53,7 +53,7 @@ type Row = {
 
       <div class="cc-list">
       @for (r of rows(); track r.id) {
-        <article class="cc row-cc" [routerLink]="['/admin/delivery', r.id]">
+        <article class="cc" [routerLink]="['/admin/delivery', r.id]">
           <div class="cc-top">
             <span class="cc-av">{{ r.name.charAt(0) }}</span>
             <span class="cc-id">
