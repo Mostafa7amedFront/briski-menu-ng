@@ -14376,3 +14376,13 @@ section.ds-card > .ds-card-h {
 /* ===== الكارت عمودي: صف الأزرار ينزل لتحت الكارت مهما طال ===== */
 .cc { display: flex !important; flex-direction: column !important; }
 .cc .cc-foot { margin-top: auto !important; }
+
+/* ===== لوحة التحكم: اللوجو بدل الكلمة في الشريط العلوي ===== */
+.adm-top-logo img.adm-top-mark {
+  height: 30px; width: auto; display: block; background: none;
+  border-radius: 0; object-fit: contain;
+}
+.adm-top-logo { background: none !important; border: 0 !important; padding: 0 !important; }
+@media (max-width: 700px) {
+  .adm-top-logo img.adm-top-mark { height: 24px; }
+}

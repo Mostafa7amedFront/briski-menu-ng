@@ -38,10 +38,9 @@ const SEEN_KEY = 'briski-admin-seen';
 
       <div class="adm-body">
         <header class="adm-top">
-          <a class="adm-top-logo" routerLink="/admin">
-            <img src="img/logo.jpg" alt="بريسكي" />
+          <a class="adm-top-logo" routerLink="/admin" aria-label="بريسكي - لوحة التحكم">
+            <img class="adm-top-mark" src="img/logo-white.png" alt="بريسكي" />
           </a>
-          <b class="adm-top-t">لوحة التحكم</b>
 
           <div class="adm-top-actions">
             <a class="adm-top-ic" routerLink="/admin/notifications" aria-label="الإشعارات">
