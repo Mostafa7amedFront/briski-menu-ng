@@ -118,7 +118,7 @@ type Ev = { order_id: string; at: string; kind: string; to_status?: string | nul
           @for (o of liveF(); track o.id) {
             <a class="cust-ord" [routerLink]="['/admin/orders', o.id]">
               <div class="cust-ord-h">
-                <b dir="ltr">#{{ o.order_no }}</b>
+                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
                 <span class="lst-chip" [attr.data-s]="o.status">{{ label(o.status) }}</span>
               </div>
               <div class="cust-ord-m">{{ o.customer_name }} · {{ when(o.created_at) }}</div>
@@ -138,7 +138,7 @@ type Ev = { order_id: string; at: string; kind: string; to_status?: string | nul
           @for (o of recentF(); track o.id) {
             <a class="cust-ord" [routerLink]="['/admin/orders', o.id]">
               <div class="cust-ord-h">
-                <b dir="ltr">#{{ o.order_no }}</b>
+                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
                 <span class="lst-chip" [attr.data-s]="o.status">{{ label(o.status) }}</span>
               </div>
               <div class="cust-ord-m">{{ o.customer_name }} · {{ when(o.created_at) }}</div>

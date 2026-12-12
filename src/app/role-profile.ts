@@ -48,7 +48,7 @@ type O = {
         @for (o of orders(); track o.id) {
           <div class="rp-ord">
             <div class="rp-ord-t">
-              <b dir="ltr">#{{ o.order_no }}</b>
+              <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
               <span class="rp-chip" [attr.data-s]="o.status">{{ label(o.status) }}</span>
             </div>
             <div class="rp-ord-m">{{ o.customer_name }} · {{ price(o.total) }}</div>

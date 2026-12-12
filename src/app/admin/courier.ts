@@ -119,7 +119,7 @@ const STEPS = [
               <i aria-hidden="true"></i>
               {{ label(o.status) }}
             </span>
-            <span class="cv-no" dir="ltr">#{{ o.order_no }}</span>
+            <span class="cv-no ord-no" dir="ltr">#{{ o.order_no }}</span>
           </div>
 
           <div class="cv-main">
@@ -219,7 +219,7 @@ const STEPS = [
 
         <header class="sh-top">
           <div>
-            <b dir="ltr">#{{ o.order_no }}</b>
+            <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
             <span class="drv-chip" [attr.data-s]="o.status">{{ label(o.status) }}</span>
           </div>
           <button type="button" class="sh-x" (click)="close()" aria-label="قفل">

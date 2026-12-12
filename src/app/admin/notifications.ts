@@ -10,6 +10,7 @@ type Note = {
   id: string;
   icon: string;
   title: string;
+  code?: string;
   sub: string;
   at: string;
   meta?: string[];
@@ -96,7 +97,7 @@ type Note = {
               }
             </span>
             <span class="nt-body">
-              <b class="nt-title">{{ nt.title }}</b>
+              <b class="nt-title">{{ nt.title }}@if (nt.code) {<span class="ord-no" dir="ltr">{{ nt.code }}</span>}</b>
               @if (nt.meta?.length) {
                 <span class="nt-meta">
                   @for (m of nt.meta; track $index) { <span>{{ m }}</span> }
@@ -154,7 +155,8 @@ export class AdminNotifications {
         out.push({
           id: 'o-' + o.id,
           icon: 'img/icons/orders.svg',
-          title: 'طلب جديد ' + o.order_no,
+          title: 'طلب جديد',
+          code: o.order_no,
           sub: '',
           meta: [o.customer_name, egp(o.total), this.pay(o)].filter(Boolean) as string[],
           at: o.created_at,
@@ -166,7 +168,8 @@ export class AdminNotifications {
         out.push({
           id: 'r-' + o.id,
           icon: 'img/icons/cash.svg',
-          title: 'إيصال مرفوع للطلب ' + o.order_no,
+          title: 'إيصال مرفوع للطلب',
+          code: o.order_no,
           sub: '',
           meta: [o.receipt_amount ? 'بمبلغ ' + egp(Number(o.receipt_amount)) : 'إيصال تحويل', this.pay(o)].filter(Boolean) as string[],
           at: o.created_at,

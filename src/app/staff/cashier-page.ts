@@ -126,7 +126,7 @@ type Courier = { id: string; name: string };
                 <i aria-hidden="true"></i>
                 {{ label(o.status) }}
               </span>
-              <span class="cv-no" dir="ltr">#{{ o.order_no }}</span>
+              <span class="cv-no ord-no" dir="ltr">#{{ o.order_no }}</span>
             </div>
 
             <div class="cv-main">
@@ -267,7 +267,7 @@ type Courier = { id: string; name: string };
 
             <header class="sh-top">
               <div>
-                <b dir="ltr">#{{ o.order_no }}</b>
+                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
                 <span class="cv-chip" [attr.data-s]="o.status">
                   <i aria-hidden="true"></i>
                   {{ label(o.status) }}

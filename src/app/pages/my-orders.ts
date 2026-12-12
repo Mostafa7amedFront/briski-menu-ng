@@ -139,7 +139,7 @@ type PhoneHit = {
             <div class="lst-row" style="cursor:default">
               <span class="lst-av"><img src="img/icons/orders.svg" alt="" /></span>
               <span class="lst-main">
-                <b dir="ltr">{{ h.order_no }}</b>
+                <b class="ord-no" dir="ltr">{{ h.order_no }}</b>
                 <em>{{ date(h.created_at) }}</em>
                 <span class="lst-prod">{{ summary(h.items) }}</span>
               </span>

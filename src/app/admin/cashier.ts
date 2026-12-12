@@ -39,7 +39,7 @@ type Row = {
       @for (o of rows(); track o.id) {
         <article class="cs-card">
           <div class="cs-top">
-            <b dir="ltr">#{{ o.order_no }}</b>
+            <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
             <span class="cs-when">{{ time(o.created_at) }}</span>
           </div>
           <div class="cs-who">

@@ -69,7 +69,7 @@ import { Toast } from '../core/toast';
                 <span class="lst-when">{{ arWhen(o.created_at) }}</span>
               </span>
               <span class="lst-side">
-                <b dir="ltr">#{{ o.order_no }}</b>
+                <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
                 <span class="lst-total">{{ price(o.total) }}</span>
                 <span class="lst-chip" [attr.data-s]="o.status">{{ statusLabel(o.status) }}</span>
               </span>
