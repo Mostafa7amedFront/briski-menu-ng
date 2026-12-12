@@ -14666,3 +14666,8 @@ section.ds-card > .ds-card-h {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   font-size: 12.5px; font-weight: 700; color: #8a7767;
 }
+
+/* ===== صفحة تصاميم الكوبون: الكارت يعدّي شريط التابات السفلي ===== */
+@media (max-width: 700px) {
+  .cd-stage { padding-bottom: 148px !important; }
+}
