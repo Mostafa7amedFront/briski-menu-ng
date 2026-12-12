@@ -51,6 +51,7 @@ type Row = {
         </section>
       }
 
+      <div class="cc-list">
       @for (r of rows(); track r.id) {
         <article class="cc row-cc" [routerLink]="['/admin/delivery', r.id]">
           <div class="cc-top">
@@ -85,6 +86,8 @@ type Row = {
           </div>
         </article>
       }
+
+      </div>
 
       @if (!rows().length) {
         <div class="cust-empty"><b>مفيش دليفري لسه</b><span>اعمل أول حساب من «+ دليفري جديد».</span></div>

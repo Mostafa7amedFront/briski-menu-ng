@@ -14320,3 +14320,40 @@ section.ds-card > .ds-card-h {
 .cc.row-cc .cc-state { margin-inline-start: auto; }
 .cc.row-cc .cc-top { display: flex; align-items: center; gap: 10px; }
 .cc.row-cc .cc-id { text-align: start; }
+
+/* ===== شريط علوي للكاشير والدليفري: صورة الحساب + قائمة ===== */
+.cs2-head, .drv-head { position: relative; }
+.role-av {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16);
+  color: #fff; font: 800 15px/1 'Cairo', system-ui, sans-serif;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+}
+.role-av:hover { background: rgba(255,255,255,.28); }
+.role-menu { inset-inline-end: 10px; inset-inline-start: auto; top: 56px; }
+.cs2-head .role-menu, .drv-head .role-menu { z-index: 60; }
+
+/* ===== شريط ذهبي مائل على كارت «أكتر عميل» ===== */
+.cc { position: relative; }
+.cc-ribbon {
+  position: absolute; top: 0; left: 0; width: 96px; height: 96px;
+  pointer-events: none; z-index: 3; overflow: hidden;
+}
+.cc-ribbon b {
+  position: absolute; top: 8px; left: -40px; width: 132px;
+  transform: rotate(-45deg);
+  background: linear-gradient(180deg, #f8d264 0%, #e3a712 100%);
+  color: #4a2c05; font: 800 11px/1 'Cairo', system-ui, sans-serif;
+  letter-spacing: .2px; text-align: center; padding: 6px 0;
+  box-shadow: 0 2px 6px rgba(90, 60, 0, .28);
+  white-space: nowrap;
+}
+
+/* ===== الدليفري: كروت طولية ٣ في الصف على الديسكتوب، عمود واحد على الموبايل ===== */
+.cc-list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 16px !important; max-width: 1080px !important; margin-inline: auto !important; }
+.cc-list > * { width: auto !important; }
+.cc.row-cc { max-width: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; }
+@media (max-width: 700px) {
+  .cc-list { grid-template-columns: 1fr !important; max-width: 100% !important; }
+}

@@ -53,16 +53,21 @@ const STEPS = [
           <img src="img/logo.jpg" alt="بريسكي" />
           <span class="drv-role">دليفري</span>
         </div>
-        <div class="drv-me">
-          <b>{{ who() || 'طلباتي' }}</b>
-          @if (phoneMe()) {
-            <em dir="ltr">{{ phoneMe() }}</em>
-          }
-        </div>
-        <a class="drv-me-btn" routerLink="/courier/profile" aria-label="حسابي" title="حسابي">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
-        </a>
-        <button type="button" class="drv-out" (click)="out()">خروج</button>
+        <button class="role-av" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="حسابي">
+          {{ initial() }}
+        </button>
+        @if (menu()) {
+          <div class="adm-menu-scrim" (click)="menu.set(false)"></div>
+          <div class="adm-menu role-menu" role="menu">
+            <div class="adm-menu-me">
+              <b>{{ who() || 'الدليفري' }}</b>
+              <em dir="ltr">{{ email() || phoneMe() || '—' }}</em>
+            </div>
+            <a class="adm-menu-i" routerLink="/courier/profile" (click)="menu.set(false)">حسابي</a>
+            <a class="adm-menu-i" href="/" target="_blank" rel="noopener" (click)="menu.set(false)">الموقع</a>
+            <button class="adm-menu-i out" type="button" (click)="menu.set(false); out()">خروج</button>
+          </div>
+        }
       </header>
 
       <div class="drv-nums">
@@ -407,6 +412,9 @@ export class CourierPage implements OnDestroy {
   readonly jobs = signal<Job[]>([]);
   readonly q = signal('');
   readonly who = signal('');
+  readonly menu = signal(false);
+  readonly email = this.auth.email;
+  readonly initial = computed(() => (this.who() || 'د').trim().charAt(0).toUpperCase());
   readonly phoneMe = signal('');
   readonly tab = signal('all');
   readonly sel = signal<Job | null>(null);

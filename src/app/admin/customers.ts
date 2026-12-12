@@ -27,7 +27,7 @@ type Row = { phone: string; name: string; count: number; total: number; last: st
         @for (r of rows(); track r.phone) {
           <div class="cc" [class.top-cust]="topPhone() === r.phone" [routerLink]="['/admin/customers', r.phone]">
             @if (topPhone() === r.phone) {
-              <span class="cc-top-tag">أكتر عميل</span>
+              <span class="cc-ribbon" aria-label="أكتر عميل"><b>أكتر عميل</b></span>
             }
             <div class="cc-top">
               <span class="cc-av">{{ initial(r.name) }}</span>

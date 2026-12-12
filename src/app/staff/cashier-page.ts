@@ -45,11 +45,22 @@ type Courier = { id: string; name: string };
           <img src="img/logo.jpg" alt="بريسكي" />
           <span class="cs2-role">كاشير</span>
         </div>
-        <div class="cs2-me">
-          <b>{{ name() || 'الكاشير' }}</b>
-          <span class="cs2-live" [class.on]="live()">{{ live() ? 'متصل' : 'بيحاول يتصل' }}</span>
-        </div>
-        <button type="button" class="cs2-out" (click)="out()">خروج</button>
+        <span class="cs2-live" [class.on]="live()">{{ live() ? 'متصل' : 'بيحاول يتصل' }}</span>
+        <button class="role-av" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="حسابي">
+          {{ initial() }}
+        </button>
+        @if (menu()) {
+          <div class="adm-menu-scrim" (click)="menu.set(false)"></div>
+          <div class="adm-menu role-menu" role="menu">
+            <div class="adm-menu-me">
+              <b>{{ name() || 'الكاشير' }}</b>
+              <em dir="ltr">{{ email() || '—' }}</em>
+            </div>
+            <a class="adm-menu-i" routerLink="/cashier/profile" (click)="menu.set(false)">حسابي</a>
+            <a class="adm-menu-i" href="/" target="_blank" rel="noopener" (click)="menu.set(false)">الموقع</a>
+            <button class="adm-menu-i out" type="button" (click)="menu.set(false); out()">خروج</button>
+          </div>
+        }
       </header>
 
       <div class="cs2-nums">
@@ -390,6 +401,9 @@ export class CashierPage implements OnDestroy {
   readonly why = signal('');
   readonly shots = signal<Record<string, string>>({});
   readonly name = signal('');
+  readonly menu = signal(false);
+  readonly email = this.auth.email;
+  readonly initial = computed(() => (this.name() || 'ك').trim().charAt(0).toUpperCase());
   readonly live = signal(false);
   readonly couriers = signal<Courier[]>([]);
   readonly courierBusy = signal<Record<string, number>>({});
