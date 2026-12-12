@@ -97,8 +97,8 @@ type Card = {
         </div>
         @for (o of recent(); track o.id) {
           <a class="x-recent" routerLink="/admin/orders">
-            <div>
-              <b dir="ltr">{{ o.order_no }}</b>
+            <div class="x-r-main">
+              <b class="x-r-no" dir="ltr">#{{ o.order_no }}</b>
               <span class="adm-muted">{{ o.customer_name }} · {{ arWhen(o.created_at) }}</span>
             </div>
             <div class="x-recent-e">

@@ -146,7 +146,10 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
             @if (o.courier_id) {
               <p class="adm-muted" style="margin-bottom:8px">مسند لـ {{ courierName(o.courier_id) }}</p>
             } @else {
-              <p class="adm-muted" style="margin-bottom:8px">مش مسند لحد دلوقتي.</p>
+              <p class="adm-muted" style="margin-bottom:8px">من غير دليفري — مش مسند لحد دلوقتي.</p>
+            }
+            @if (o.confirmed_by) {
+              <p class="adm-muted" style="margin-bottom:8px">الكاشير: {{ cashierName(o.confirmed_by) }}</p>
             }
             <div class="sh-couriers">
               @for (c of couriers(); track c.id) {
@@ -266,6 +269,12 @@ export class AdminOrderDetail {
     }
   }
 
+  readonly admins = signal<{ user_id: string; email: string }[]>([]);
+
+  cashierName(id: string): string {
+    return this.admins().find((a) => a.user_id === id)?.email || 'كاشير';
+  }
+
   courierName(id: string): string {
     return this.couriers().find((c) => c.id === id)?.name || 'كورير';
   }
@@ -285,6 +294,8 @@ export class AdminOrderDetail {
       .select('id,name')
       .eq('is_active', true);
     this.couriers.set((data ?? []) as { id: string; name: string }[]);
+    const a = await (await import('../core/supabase')).supabase!.from('admins').select('user_id,email');
+    this.admins.set(((a.data ?? []) as { user_id: string; email: string }[]));
   }
 
   val(e: Event) {

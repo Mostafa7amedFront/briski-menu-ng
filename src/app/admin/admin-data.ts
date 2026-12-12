@@ -69,6 +69,7 @@ export type AdminOrder = {
   lat?: number | null;
   lng?: number | null;
   courier_id?: string | null;
+  confirmed_by?: string | null;
   assigned_at?: string | null;
   coupon_code?: string | null;
   discount?: number | null;

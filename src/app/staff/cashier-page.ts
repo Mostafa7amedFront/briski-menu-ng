@@ -317,6 +317,7 @@ type Courier = { id: string; name: string };
               <div class="sh-deliver">
                 <div class="sh-deliver-h">
                   <b>التوصيل</b>
+                  <span class="sh-assigned">{{ o.courier_id ? (courierName(o.courier_id) || 'كوري') : 'من غير دليفري' }}</span>
                 </div>
                 @if (o.status !== 'done' && o.status !== 'canceled') {
                   <div class="sh-couriers">
