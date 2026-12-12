@@ -4,6 +4,7 @@ import { waHref } from '../core/phone';
 import { AdminData, AdminOrder } from './admin-data';
 import { arWhen, egp, n } from '../core/format';
 import { Toast } from '../core/toast';
+import { supabase } from '../core/supabase';
 
 @Component({
   selector: 'app-admin-orders',
@@ -67,6 +68,11 @@ import { Toast } from '../core/toast';
                 <em dir="ltr">{{ o.phone }}</em>
                 <span class="lst-prod">{{ summary(o) }}</span>
                 <span class="lst-when">{{ arWhen(o.created_at) }}</span>
+                @if (courierName(o.courier_id)) {
+                  <span class="lst-courier">الدليفري: <b>{{ courierName(o.courier_id) }}</b></span>
+                } @else {
+                  <span class="lst-courier none">من غير دليفري</span>
+                }
               </span>
               <span class="lst-side">
                 <b class="ord-no" dir="ltr">#{{ o.order_no }}</b>
@@ -131,6 +137,12 @@ export class AdminOrders {
   arWhen = arWhen;
 
   readonly open = signal<string | null>(null);
+  readonly couriers = signal<{ id: string; name: string }[]>([]);
+
+  courierName(id?: string | null): string {
+    if (!id) return '';
+    return this.couriers().find((c) => c.id === id)?.name || '';
+  }
   readonly tab = signal<string>('all');
   readonly q = signal('');
   readonly page = signal(1);
@@ -178,6 +190,14 @@ export class AdminOrders {
   constructor() {
     void this.data.ensure();
     void this.reload();
+    void this.loadCouriers();
+  }
+
+  /** أسماء الدليفري عشان كل طلب يبان مين وصّله. */
+  private async loadCouriers() {
+    if (!supabase) return;
+    const { data } = await supabase.from('couriers').select('id,name');
+    this.couriers.set(((data ?? []) as { id: string; name: string }[]).map((c) => ({ id: c.id, name: c.name })));
   }
 
   /** الحالة اللي بيبعتها الفلتر للسيرفر: تبويب «بيتجهز» = مؤكد + بيتجهز */

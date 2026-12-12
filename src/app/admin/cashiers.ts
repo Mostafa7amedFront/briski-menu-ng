@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { supabase } from '../core/supabase';
 
-type Cashier = { user_id: string; email: string | null; role: string; created_at: string };
+type Cashier = { user_id: string; email: string | null; role: string; created_at: string; name?: string; phone?: string };
 
 /** حسابات الكاشير: إنشاء وتعديل — شاشة الكاشير نفسها على /cashier */
 @Component({
@@ -42,55 +42,21 @@ type Cashier = { user_id: string; email: string | null; role: string; created_at
         @if (menu() === c.user_id) {
           <div class="cc-scrim" (click)="menu.set(null)"></div>
         }
-        <article class="cc row-cc">
+        <article class="cc stf">
           <div class="cc-top">
-            <span class="cc-av">{{ (c.email || 'ك').charAt(0) }}</span>
+            <span class="cc-av">{{ (c.name || c.email || 'ك').charAt(0) }}</span>
             <span class="cc-id">
-              <b dir="ltr">{{ c.email }}</b>
-              <em>كاشير</em>
+              <b>{{ c.name || c.email || 'كاشير' }}</b>
+              <em dir="ltr">{{ c.phone || c.email }}</em>
             </span>
             <span class="cc-state" [class.busy]="(live()[c.user_id] || 0) > 0">
               {{ (live()[c.user_id] || 0) > 0 ? 'مشغول · ' + live()[c.user_id] : 'فاضي' }}
             </span>
-            <button
-              class="cc-more"
-              type="button"
-              [attr.aria-label]="'خيارات ' + c.email"
-              [attr.aria-expanded]="menu() === c.user_id"
-              (click)="toggleMenu(c.user_id)"
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <circle cx="12" cy="5" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="12" cy="19" r="1.9" />
-              </svg>
-            </button>
-            @if (menu() === c.user_id) {
-              <div class="cc-menu">
-                <button class="cc-menu-i" type="button" (click)="editFrom(c)">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V20M4 8.5h16M6 4.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/></svg>
-                  تعديل الباسورد
-                </button>
-                @if (confirmId() === c.user_id) {
-                  <div class="cc-menu-confirm">
-                    <span>حذف الحساب نهائي؟</span>
-                    <div class="cc-menu-row">
-                      <button class="cc-menu-i danger solid" type="button" (click)="del(c)">تأكيد الحذف</button>
-                      <button class="cc-menu-i" type="button" (click)="confirmId.set('')">إلغاء</button>
-                    </div>
-                  </div>
-                } @else {
-                  <button class="cc-menu-i danger" type="button" (click)="confirmId.set(c.user_id)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
-                    حذف الحساب
-                  </button>
-                }
-              </div>
-            }
           </div>
-          <div class="cc-foot">
-            <a class="cc-open" [routerLink]="['/admin/cashiers', c.user_id]">
-              <span>افتح البروفايل</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-            </a>
+          <div class="stf-acts">
+            <a class="qa-btn" [routerLink]="['/admin/cashiers', c.user_id]"><span>افتح البروفايل</span></a>
+            <button class="qa-btn ico" type="button" (click)="edit(c)" aria-label="تعديل" title="تعديل"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="M13.5 6.5 17.5 10.5" /></svg></button>
+            <button class="qa-btn danger ico" type="button" (click)="askDelete(c)" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6.5 7 7.6 20h8.8L17.5 7" /></svg></button>
           </div>
         </article>
       }
@@ -99,6 +65,18 @@ type Cashier = { user_id: string; email: string | null; role: string; created_at
         <div class="cust-empty">
           <b>مفيش كاشير لسه</b>
           <span>اعمل أول حساب من «+ كاشير جديد»، وبعدها بيدخل من نفس صفحة الدخول.</span>
+        </div>
+      }
+
+      @if (delTarget()) {
+        <div class="dlg-scrim" (click)="delTarget.set(null)"></div>
+        <div class="dlg" role="dialog" aria-modal="true">
+          <b>هل تريد حذف الشخص ده؟</b>
+          <span>{{ delTarget()!.name || delTarget()!.email }}</span>
+          <div class="dlg-b">
+            <button class="ok" type="button" (click)="confirmDelete()">موافق</button>
+            <button type="button" (click)="delTarget.set(null)">إلغاء</button>
+          </div>
         </div>
       }
     </div>
@@ -117,6 +95,7 @@ export class AdminCashiers {
   readonly pass = signal('');
   readonly confirmId = signal('');
   readonly menu = signal<string | null>(null);
+  readonly delTarget = signal<Cashier | null>(null);
 
   constructor() {
     void this.load();
@@ -190,6 +169,16 @@ export class AdminCashiers {
     this.pass.set('');
     this.msg.set('');
     this.form.set(true);
+  }
+
+  askDelete(c: Cashier) {
+    this.delTarget.set(c);
+  }
+
+  confirmDelete() {
+    const c = this.delTarget();
+    this.delTarget.set(null);
+    if (c) void this.del(c);
   }
 
   async del(c: Cashier) {

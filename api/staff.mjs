@@ -46,6 +46,22 @@ async function findUserByEmail(email) {
   return null;
 }
 
+
+/** أسماء وتليفونات الحسابات من metadata بتاعة الـ auth (admins مش فيه غير الإيميل). */
+async function usersMeta() {
+  const map = {};
+  for (let page = 1; page <= 10; page++) {
+    const r = await sb(`/auth/v1/admin/users?page=${page}&per_page=200`);
+    const list = Array.isArray(r.data?.users) ? r.data.users : [];
+    for (const u of list) {
+      const m = u.user_metadata || {};
+      map[u.id] = { name: String(m.name || ''), phone: String(m.phone || '') };
+    }
+    if (list.length < 200) break;
+  }
+  return map;
+}
+
 /** إيميل الحساب: اللي المستخدم كتبه، أو موبايل@briski.eg لو الإدخال أرقام. */
 function emailFor(input, phone) {
   const v = String(input || '').trim();
@@ -89,7 +105,13 @@ export default async function handler(req, res) {
   // قراءة حسابات الكاشير (RLS بيخلي الأدمن يشوف صفه هو بس، فبنقراها بمفتاح السيرفر)
   if (body.action === 'list' && body.kind === 'cashier') {
     const rows = await sb('/rest/v1/admins?role=eq.cashier&select=user_id,email,role,created_at');
-    return json(res, 200, { ok: true, cashiers: Array.isArray(rows.data) ? rows.data : [] });
+    const meta = await usersMeta();
+    const cashiers = (Array.isArray(rows.data) ? rows.data : []).map((r) => ({
+      ...r,
+      name: meta[r.user_id]?.name || '',
+      phone: meta[r.user_id]?.phone || '',
+    }));
+    return json(res, 200, { ok: true, cashiers });
   }
 
   const action = body.action === 'update' ? 'update' : 'create';
@@ -108,7 +130,7 @@ export default async function handler(req, res) {
   if (action === 'create') {
     const created = await sb('/auth/v1/admin/users', {
       method: 'POST',
-      body: JSON.stringify({ email, password, email_confirm: true }),
+      body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { name, phone } }),
     });
     if (!created.ok) {
       // الحساب موجود قبل كده (محاولة قديمة أو كورير بنفس الإيميل): بنستخدمه بدل ما نفشل
@@ -124,8 +146,10 @@ export default async function handler(req, res) {
     } else {
       userId = created.data?.id || null;
     }
-  } else if (password.length >= 6 && userId) {
-    await sb(`/auth/v1/admin/users/${userId}`, { method: 'PUT', body: JSON.stringify({ password }) });
+  } else if (userId) {
+    const patch = { user_metadata: { name, phone } };
+    if (password.length >= 6) patch.password = password;
+    await sb(`/auth/v1/admin/users/${userId}`, { method: 'PUT', body: JSON.stringify(patch) });
   }
 
   if (kind === 'courier') {
