@@ -13,7 +13,7 @@ import { egp, n, pl } from '../core/format';
       <div class="adm-head">
         <div>
           <h1>المنتجات</h1>
-          <p class="adm-sub">{{ num(data.items().length) }} {{ pl(data.items().length, 'منتج', 'منتجين', 'منتجات', 'منتج') }} في {{ num(data.cats().length) }} {{ pl(data.cats().length, 'قسم', 'قسمين', 'أقسام', 'قسم') }}</p>
+          <p class="adm-sub">{{ num(data.productsTotal()) }} {{ pl(data.productsTotal(), 'منتج', 'منتجين', 'منتجات', 'منتج') }} في {{ num(data.cats().length) }} {{ pl(data.cats().length, 'قسم', 'قسمين', 'أقسام', 'قسم') }}</p>
         </div>
         <a class="adm-btn primary" routerLink="/admin/products/new">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>
@@ -24,12 +24,12 @@ import { egp, n, pl } from '../core/format';
       <div class="lst-tools">
         <div class="lst-search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="17" height="17"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-          <input [ngModel]="q()" (ngModelChange)="q.set($event)" placeholder="دوّر على منتج بالاسم" />
+          <input [ngModel]="q()" (ngModelChange)="onSearch($event)" placeholder="دوّر على منتج بالاسم" />
         </div>
         <div class="lst-pills">
-          <button type="button" class="lst-pill" [class.on]="!cat()" (click)="cat.set('')">الكل <i>{{ num(data.items().length) }}</i></button>
+          <button type="button" class="lst-pill" [class.on]="!cat()" (click)="setCat('')">الكل <i>{{ num(data.productsCounts()[''] ?? 0) }}</i></button>
           @for (c of data.cats(); track c.id) {
-            <button type="button" class="lst-pill" [class.on]="cat() === c.id" (click)="cat.set(c.id)">{{ c.name }} <i>{{ num(data.countByCat().get(c.id) ?? 0) }}</i></button>
+            <button type="button" class="lst-pill" [class.on]="cat() === c.id" (click)="setCat(c.id)">{{ c.name }} <i>{{ num(data.productsCounts()[c.id] ?? 0) }}</i></button>
           }
         </div>
       </div>
@@ -64,6 +64,22 @@ import { egp, n, pl } from '../core/format';
           <div class="lst-empty"><b>مفيش نتايج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>
         }
       </div>
+
+      @if (data.productsTotal() > 0) {
+        <div class="pg">
+          <span class="pg-info">صفحة {{ num(page()) }} من {{ num(pages()) }} · {{ num(data.productsTotal()) }} منتج</span>
+          <div class="pg-btns">
+            <button type="button" class="pg-btn" [disabled]="page() <= 1" (click)="go(page() - 1)">السابق</button>
+            <button type="button" class="pg-btn" [disabled]="page() >= pages()" (click)="go(page() + 1)">التالي</button>
+          </div>
+          <label class="pg-size">
+            <span>في الصفحة</span>
+            <select [value]="size()" (change)="setSize(val($event))">
+              @for (s of sizes; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </label>
+        </div>
+      }
     </div>
   `,
 })
@@ -77,26 +93,63 @@ export class AdminProducts {
   readonly q = signal('');
   readonly cat = signal('');
   readonly confirmId = signal("");
+  readonly page = signal(1);
+  readonly size = signal(20);
+  readonly sizes = [10, 15, 20, 50, 100];
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.data.productsTotal() / this.size())));
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     void this.data.ensure();
+    void this.reload();
   }
 
-  readonly list = computed(() => {
-    const t = this.q().trim();
-    const c = this.cat();
-    return this.data
-      .items()
-      .filter(
-        (p) =>
-          (!c || p.category_id === c) &&
-          (!t || p.name.includes(t) || (p.description ?? '').includes(t))
-      );
-  });
+  readonly list = computed(() => this.data.productsPage());
+
+  async reload() {
+    await this.data.loadProducts({ page: this.page(), size: this.size(), cat: this.cat(), q: this.q() });
+    void this.data.loadProductCounts(this.q());
+  }
+
+  setCat(id: string) {
+    if (this.cat() === id) return;
+    this.cat.set(id);
+    this.page.set(1);
+    void this.reload();
+  }
+
+  go(p: number) {
+    const next = Math.min(Math.max(1, p), this.pages());
+    if (next === this.page()) return;
+    this.page.set(next);
+    void this.reload();
+  }
+
+  setSize(v: string) {
+    const s = Number(v) || 20;
+    if (s === this.size()) return;
+    this.size.set(s);
+    this.page.set(1);
+    void this.reload();
+  }
+
+  onSearch(v: string) {
+    this.q.set(v);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.page.set(1);
+      void this.reload();
+    }, 350);
+  }
+
+  val(e: Event) {
+    return (e.target as HTMLInputElement | HTMLSelectElement).value;
+  }
 
   async del(id: string, name: string) {
     this.confirmId.set('');
     const e = await this.data.deleteProduct(id);
     this.toast.show(e ?? 'تم الحذف');
+    if (!e) void this.reload();
   }
 }

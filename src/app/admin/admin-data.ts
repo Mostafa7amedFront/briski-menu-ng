@@ -141,6 +141,54 @@ export class AdminData {
     this.ordersTotal.set(count || 0);
   }
 
+  // ===== ترقيم المنتجات من السيرفر =====
+  readonly productsPage = signal<AdminProduct[]>([]);
+  readonly productsTotal = signal(0);
+  readonly productsCounts = signal<Record<string, number>>({});
+  private productsSeq = 0;
+
+  private productsQuery(q: string, cat: string) {
+    const sb: any = supabase;
+    let b: any = sb.from('products').select('id', { count: 'exact', head: true });
+    if (cat) b = b.eq('category_id', cat);
+    const term = (q || '').trim();
+    if (term) b = b.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
+    return b;
+  }
+
+  async loadProducts(opts: { page: number; size: number; cat?: string; q?: string }) {
+    const seq = ++this.productsSeq;
+    const size = Math.max(1, opts.size || 20);
+    const page = Math.max(1, opts.page || 1);
+    const from = (page - 1) * size;
+    const sb: any = supabase;
+    let b: any = sb.from('products').select('*', { count: 'exact' });
+    if (opts.cat) b = b.eq('category_id', opts.cat);
+    const term = (opts.q || '').trim();
+    if (term) b = b.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
+    const { data, count, error } = await b.order('sort_order').order('created_at', { ascending: false }).range(from, from + size - 1);
+    if (seq !== this.productsSeq) return;
+    if (error) {
+      this.productsPage.set([]);
+      this.productsTotal.set(0);
+      this.error.set(error.message);
+      return;
+    }
+    this.productsPage.set((data || []) as AdminProduct[]);
+    this.productsTotal.set(count || 0);
+  }
+
+  async loadProductCounts(q: string) {
+    const cats = this.cats();
+    const [all, ...per] = await Promise.all([
+      this.productsQuery(q, '').then((r: any) => r.count || 0),
+      ...cats.map((c) => this.productsQuery(q, c.id).then((r: any) => r.count || 0)),
+    ]);
+    const map: Record<string, number> = { '': all };
+    cats.forEach((c, i) => (map[c.id] = per[i] || 0));
+    this.productsCounts.set(map);
+  }
+
   async loadOrderCounts(q: string) {
     const mk = (statuses?: string[]) => {
       let b: any = this.ordersHead(q);

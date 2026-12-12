@@ -14093,3 +14093,48 @@ section.ds-card > .ds-card-h {
   .cd-pick { flex: 0 0 auto; }
   .cd-bar .adm-btn.primary { width: 100%; }
 }
+
+/* ===== pager ===== */
+.pg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 14px 0 4px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #eadfd2;
+  border-radius: 14px;
+}
+.pg-info { font-size: 13px; font-weight: 800; color: #6b5744; }
+.pg-btns { display: flex; gap: 8px; }
+.pg-btn {
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #630716;
+  background: #fff;
+  color: #630716;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pg-btn:disabled { opacity: 0.4; cursor: default; }
+.pg-size { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: #6b5744; }
+.pg-size select {
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1.5px solid #eadfd2;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4a3a30;
+}
+@media (max-width: 620px) {
+  .pg { gap: 8px; }
+  .pg-info { width: 100%; }
+  .pg-btns { flex: 1; }
+  .pg-btn { flex: 1; }
+}
