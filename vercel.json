@@ -47,7 +47,7 @@
       "destination": "/cashier.html"
     },
     {
-      "source": "/cashier/",
+      "source": "/cashier/(.*)",
       "destination": "/cashier.html"
     },
     {
@@ -55,8 +55,16 @@
       "destination": "/courier.html"
     },
     {
-      "source": "/courier/",
+      "source": "/courier/(.*)",
       "destination": "/courier.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

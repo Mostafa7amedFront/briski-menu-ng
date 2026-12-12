@@ -102,31 +102,44 @@ export class AdminLogin {
     }
   }
 
+  /** أي فشل لازم يبان للمستخدم كرسالة — مفيش «دوست ومفيش حاجة حصلت» */
   async go() {
+    if (this.busy()) return;
     this.err.set('');
     this.busy.set(true);
-    const e = await this.auth.login(this.email(), this.pass());
-    if (e) {
-      this.busy.set(false);
-      this.err.set(e);
-      return;
-    }
-    const got = this.auth.role();
-    const want = this.want();
-    // قفل الدور: الحساب لازم يكون من نفس دور الصفحة، وبنفصل الجلسة فورًا لو مش كده
-    if (got !== want) {
-      await this.auth.logout();
-      this.busy.set(false);
+    try {
+      const e = await this.auth.login(this.email(), this.pass());
+      if (e) {
+        this.err.set(e);
+        return;
+      }
+      const got = this.auth.role();
+      const want = this.want();
+      // قفل الدور: الحساب لازم يكون من نفس دور الصفحة، وبنفصل الجلسة فورًا لو مش كده
+      if (got !== want) {
+        await this.auth.logout().catch(() => {});
+        this.err.set(
+          got
+            ? `الحساب ده حساب ${this.name(got)}، مش حساب ${this.name(want)}. ادخل من صفحة ${this.name(want)}.`
+            : 'الحساب ده مش مربوط بأي دور. اطلب من الأدمن يفعّله الأول.',
+        );
+        return;
+      }
+      const home = this.auth.homeFor(got);
+      // replaceUrl: the login screen must not stay in history, otherwise a back
+      // press lands a signed-in user back on the login form
+      const ok = await this.router
+        .navigateByUrl(home, { replaceUrl: true })
+        .catch(() => false);
+      // لو الراوتر رفض المسار، بنفتحه بتنقّل كامل بدل ما الشاشة تفضل واقفة
+      if (!ok) location.replace(home);
+    } catch (x) {
       this.err.set(
-        got
-          ? `الحساب ده حساب ${this.name(got)}، مش حساب ${this.name(want)}. ادخل من صفحة ${this.name(want)}.`
-          : 'الحساب ده مش مربوط بأي دور. اطلب من الأدمن يفعّله الأول.',
+        'حصلت مشكلة في الدخول: ' +
+          ((x as { message?: string })?.message || 'جرّب تاني، ولو كررت اتصل بالإدارة.'),
       );
-      return;
+    } finally {
+      this.busy.set(false);
     }
-    this.busy.set(false);
-    // replaceUrl: the login screen must not stay in history, otherwise a back
-    // press lands a signed-in user back on the login form
-    this.router.navigateByUrl(this.auth.homeFor(got), { replaceUrl: true });
   }
 }

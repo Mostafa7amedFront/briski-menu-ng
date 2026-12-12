@@ -13117,36 +13117,6 @@ body.sh-open {
 }
 
 /* ===== الشريط السفلي لتطبيقات الموظفين ===== */
-.role-nav {
-  position: fixed;
-  bottom: 0;
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255, 253, 249, 0.96);
-  border-top: 1px solid #eee3d5;
-  backdrop-filter: blur(8px);
-  z-index: 40;
-}
-.role-nav a {
-  flex: 1 1 0;
-  max-width: 180px;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  padding: 7px 4px;
-  border-radius: 14px;
-  text-decoration: none;
-  color: #8a7a6c;
-  font-size: 11.5px;
-  font-weight: 800;
-}
-.role-nav a.on {
-  color: #630716;
-  background: #fdf3e4;
-}
 
 /* ===== الأدمن على الديسكتوب: الشريط الجانبي والمحتوى ===== */
 @media (min-width: 1024px) {
@@ -13456,23 +13426,8 @@ section.ds-card > .ds-card-h {
 
 /* ===== شريط سفلي بستة عناصر ===== */
 .adm-bottom a,
-.role-nav a {
-  min-width: 0;
-  padding-inline: 2px;
-  gap: 2px;
-  font-size: 10.5px;
-  white-space: nowrap;
-}
 .adm-bottom,
-.role-nav {
-  gap: 2px;
-  padding-inline: 6px;
-}
 .adm-bottom a svg,
-.role-nav a svg {
-  width: 19px;
-  height: 19px;
-}
 
 /* ===== عناوين الأقسام بأيقونة ===== */
 .ds-card-h h2,
@@ -14831,3 +14786,111 @@ section.ds-card > .ds-card-h {
 .lst-courier { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #7a6a5c; }
 .lst-courier b { color: #630716; font-weight: 800; }
 .lst-courier.none { color: #a08a76; }
+
+/* ---------- شريط أدوار (كاشير/دليفري): نفس شكل شريط اللوحة بالظبط ---------- */
+.role-nav {
+  position: fixed;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  inset-inline: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 8px 6px;
+  background: #fff;
+  border: 1px solid #f0e8dd;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(42, 26, 20, 0.14);
+  z-index: 40;
+}
+
+.role-nav a {
+  flex: 1 1 0;
+  max-width: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #8a7a70;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.role-nav a.on {
+  background: #f9e8ec;
+  color: var(--m);
+}
+
+.role-nav a svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+
+/* هيدر الكاشير: اللوجو يمين، والحالة والأفاتار على الطرف الشمال، بنفس ارتفاع هيدر اللوحة */
+.cs2-head {
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  gap: 10px;
+  align-items: center;
+}
+
+.cs2-head .cs2-brand img {
+  width: 74px;
+  height: 26px;
+}
+
+.cs2-head .cs2-live {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.cs2-head .role-av {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  font-size: 14px;
+}
+
+/* ---------- شيت الدليفري: الخطوات في مساحة خاصة + تنفّس حوالين زر التسليم ---------- */
+.stp2 {
+  padding: 12px 13px 13px;
+  margin-top: 10px;
+}
+
+.stp2-head {
+  margin-bottom: 0;
+}
+
+/* حارة المشاية فوق النقط، بعيد عن شيب الحالة اللي فوق */
+.stp2-grid {
+  margin-top: 34px;
+}
+
+.stp2-walk {
+  top: -24px;
+  height: 24px;
+}
+
+.stp2-step em {
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  padding: 0 1px;
+}
+
+.sh-foot {
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+}
+
+.sh-next {
+  margin: 12px 0 6px;
+}
+
+.sh-done {
+  margin: 12px 0 6px;
+}

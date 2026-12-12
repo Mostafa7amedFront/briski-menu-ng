@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build && ng run briski-ng:build-cashier && ng run briski-ng:build-courier",
+    "build": "ng build && ng run briski-ng:build-cashier && ng run briski-ng:build-courier && node scripts/sw-version.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
