@@ -15090,3 +15090,28 @@ section.ds-card > .ds-card-h {
 .sh-map-open svg {
   color: var(--m);
 }
+
+/* ---------- شيت الدليفري: حافة نضيفة تحت البودي، ومفيش كارت مقصوص ---------- */
+.sh-foot {
+  position: relative;
+}
+
+.sh-foot::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -20px;
+  height: 20px;
+  background: linear-gradient(to bottom, rgba(255, 253, 249, 0), #fffdf9);
+  pointer-events: none;
+}
+
+.sh-body {
+  padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 4px;
+}
+
+.sh-body > * {
+  scroll-snap-align: start;
+}
