@@ -34,6 +34,7 @@ export type AdminProduct = {
   sort_order?: number;
   discount_percent?: number | null;
   old_price?: number | null;
+  created_at?: string;
 };
 
 export type AdminOffer = {
@@ -166,7 +167,7 @@ export class AdminData {
     if (opts.cat) b = b.eq('category_id', opts.cat);
     const term = (opts.q || '').trim();
     if (term) b = b.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
-    const { data, count, error } = await b.order('sort_order').order('created_at', { ascending: false }).range(from, from + size - 1);
+    const { data, count, error } = await b.order('created_at', { ascending: false }).order('sort_order').range(from, from + size - 1);
     if (seq !== this.productsSeq) return;
     if (error) {
       this.productsPage.set([]);

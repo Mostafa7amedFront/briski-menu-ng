@@ -66,6 +66,7 @@ import { Toast } from '../core/toast';
                 <b>{{ o.customer_name }}</b>
                 <em dir="ltr">{{ o.phone }}</em>
                 <span class="lst-prod">{{ summary(o) }}</span>
+                <span class="lst-when">{{ when(o.created_at) }}</span>
               </span>
               <span class="lst-side">
                 <b dir="ltr">#{{ o.order_no }}</b>
@@ -220,7 +221,8 @@ export class AdminOrders {
     if (s === this.size()) return;
     this.size.set(s);
     this.page.set(1);
-    void this.reload();
+    // العدد في الصفحة ما بيغيّرش الإحصائيات، فبنطلب الصفوف بس
+    void this.data.loadOrders({ page: 1, size: s, statuses: this.tabStatuses(), q: this.q() });
   }
 
   onSearch(v: string) {

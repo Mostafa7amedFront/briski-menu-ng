@@ -25,7 +25,10 @@ type Row = { phone: string; name: string; count: number; total: number; last: st
 
       <div class="cc-list">
         @for (r of rows(); track r.phone) {
-          <div class="cc" [routerLink]="['/admin/customers', r.phone]">
+          <div class="cc" [class.top-cust]="topPhone() === r.phone" [routerLink]="['/admin/customers', r.phone]">
+            @if (topPhone() === r.phone) {
+              <span class="cc-top-tag">أكتر عميل</span>
+            }
             <div class="cc-top">
               <span class="cc-av">{{ initial(r.name) }}</span>
               <span class="cc-id">
@@ -64,6 +67,16 @@ export class AdminCustomers {
   price = egp;
   n = n;
   wa = waHref;
+
+  /** العميل اللي عنده أكبر عدد طلبات — الشريط الدهبي بيروح له لوحده */
+  readonly topPhone = computed(() => {
+    let best = '';
+    let max = 0;
+    for (const r of this.rows()) {
+      if (r.count > max) { max = r.count; best = r.phone; }
+    }
+    return max > 0 ? best : '';
+  });
 
   readonly rows = computed<Row[]>(() => {
     const term = this.q().trim();

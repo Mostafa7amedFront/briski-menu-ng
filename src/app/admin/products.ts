@@ -44,6 +44,7 @@ import { egp, n, pl } from '../core/format';
               <span class="lst-main">
                 <b>{{ p.name }}</b>
                 <span class="lst-cat">{{ data.catLabel(p.category_id) }}</span>
+                @if (p.created_at) { <span class="lst-when">{{ when(p.created_at) }}</span> }
               </span>
               <span class="lst-side">
                 <b class="lst-total">{{ price(p.price) }}</b>
@@ -130,7 +131,15 @@ export class AdminProducts {
     if (s === this.size()) return;
     this.size.set(s);
     this.page.set(1);
-    void this.reload();
+    void this.data.loadProducts({ page: 1, size: s, cat: this.cat(), q: this.q() });
+  }
+
+  when(iso: string) {
+    try {
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
   }
 
   onSearch(v: string) {

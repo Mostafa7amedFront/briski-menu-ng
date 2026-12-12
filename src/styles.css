@@ -8422,6 +8422,8 @@ img[src$='/placeholder.jpg'] {
   padding: 12px 13px;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(42, 26, 20, 0.04);
+  overflow: visible;
+  height: auto;
 }
 .cc:active {
   background: #fffdf9;
@@ -14197,3 +14199,69 @@ section.ds-card > .ds-card-h {
 .cd-ticket .cd-disc { align-items: flex-end; }
 .cd-ticket .cd-disc-t,
 .cd-ticket .cd-disc-n { text-align: end; }
+.lst-when { display: block; font-size: 11.5px; font-weight: 700; color: #9a8878; margin-top: 3px; }
+
+
+
+/* كروت العملاء: عمود واحد بعرض المحتوى، ومفيش قص */
+.cc-list {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 10px !important;
+  max-width: 100% !important;
+}
+.cc-list > * { width: 100%; }
+.cc { height: auto !important; overflow: visible !important; }
+.cc-foot { flex-wrap: wrap; row-gap: 6px; }
+
+/* شبكة كروت موحّدة: عرض كارت معقول، مسافات متساوية، ومتمركزة في المحتوى */
+.lst-list,
+.lst-list.list-col,
+.adm-main .lst-list,
+.cc-list,
+.drv-list,
+.cs-list,
+.rp-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) !important;
+  gap: 14px !important;
+  max-width: 1180px !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+  align-items: stretch;
+}
+.lst-list > *,
+.cc-list > *,
+.drv-list > *,
+.cs-list > *,
+.rp-list > * { width: auto !important; margin-top: 0 !important; height: 100%; }
+.lst-item,
+.cc { height: 100% !important; overflow: visible !important; }
+@media (max-width: 700px) {
+  .lst-list, .lst-list.list-col, .adm-main .lst-list, .cc-list, .drv-list, .cs-list, .rp-list {
+    grid-template-columns: 1fr !important;
+    max-width: 100% !important;
+  }
+}
+
+/* الدليفري والكاشير: كروت بعرض معقول ومتمركزة */
+.cc.row-cc { max-width: 460px; margin-inline: auto; width: 100%; }
+
+/* شريط دهبي للعميل الأعلى */
+.cc { position: relative; }
+.cc-top-tag {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: -1px;
+  background: #c9a227;
+  color: #3d040c;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 11px 5px;
+  border-radius: 0 0 10px 10px;
+  letter-spacing: .2px;
+  box-shadow: 0 2px 6px rgba(201, 162, 39, .35);
+}
+.cc.top-cust { border-color: #e2c772; }
+@media (max-width: 420px) { .cc-top-tag { font-size: 11px; padding: 3px 9px 4px; } }
