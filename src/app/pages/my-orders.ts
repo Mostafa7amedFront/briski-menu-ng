@@ -237,7 +237,7 @@ export class MyOrdersPage implements OnDestroy {
 
   date(iso: string) {
     try {
-      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+      return new Intl.DateTimeFormat('ar-EG', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',

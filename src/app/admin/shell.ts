@@ -189,7 +189,7 @@ export class AdminShell implements OnDestroy {
 
   when(iso: string) {
     try {
-      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }).format(new Date(iso));
+      return new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }).format(new Date(iso));
     } catch {
       return iso.slice(0, 16);
     }

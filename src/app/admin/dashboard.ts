@@ -4,7 +4,7 @@ import { AdminData } from './admin-data';
 import { AdminConfig } from './admin-config';
 import { AdminAuth } from './admin-auth';
 import { Skeleton } from '../ui/skeleton';
-import { egp, n } from '../core/format';
+import { arWhen, egp, n } from '../core/format';
 
 type Card = {
   key: string;
@@ -99,7 +99,7 @@ type Card = {
           <a class="x-recent" routerLink="/admin/orders">
             <div>
               <b dir="ltr">{{ o.order_no }}</b>
-              <span class="adm-muted">{{ o.customer_name }} · {{ o.created_at.slice(0, 10) }}</span>
+              <span class="adm-muted">{{ o.customer_name }} · {{ arWhen(o.created_at) }}</span>
             </div>
             <div class="x-recent-e">
               <span class="x-pill" [attr.data-s]="o.status">{{ status(o.status) }}</span>
@@ -119,6 +119,7 @@ export class AdminDashboard {
   readonly cfg = inject(AdminConfig);
   private readonly auth = inject(AdminAuth);
   price = egp;
+  arWhen = arWhen;
   n = n;
 
   /** اسم المتجر من إعدادات المطعم — مش اسم حساب الدخول الشخصي */

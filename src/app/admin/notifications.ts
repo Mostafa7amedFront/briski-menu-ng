@@ -231,7 +231,7 @@ export class AdminNotifications {
 
   when(iso: string) {
     try {
-      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+      return new Intl.DateTimeFormat('ar-EG', {
         hour: '2-digit',
         minute: '2-digit',
         day: '2-digit',
