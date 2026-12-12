@@ -36,11 +36,15 @@ type Row = { phone: string; name: string; count: number; total: number; last: st
                 <em dir="ltr">{{ r.phone }}</em>
               </span>
             </div>
-            <div class="cc-nums">
-              <div><span>الطلبات</span><b>{{ n(r.count) }}</b></div>
-              <div><span>المصروف</span><b>{{ price(r.total) }}</b></div>
-              <div><span>آخر طلب</span><b class="cc-date">{{ arWhen(r.last) }}</b></div>
-            </div>
+            @if (r.count > 0) {
+              <div class="cc-nums">
+                <div><span>الطلبات</span><b>{{ n(r.count) }}</b></div>
+                <div><span>المصروف</span><b>{{ price(r.total) }}</b></div>
+                <div><span>آخر طلب</span><b class="cc-date">{{ arWhen(r.last) }}</b></div>
+              </div>
+            } @else {
+              <div class="cc-none">لا يوجد طلبات</div>
+            }
             <div class="cc-foot">
               <span class="qa-row" (click)="$event.stopPropagation()">
                 <a class="qa-btn" [href]="'tel:' + r.phone" aria-label="اتصال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M6.6 3.5h2.2l1.5 3.7-1.9 1.4a12.3 12.3 0 0 0 5.5 5.5l1.4-1.9 3.7 1.5v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" /></svg><span>اتصال</span></a>
