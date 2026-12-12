@@ -276,7 +276,7 @@ export class AdminPoster {
     g.stroke();
 
     // الاسم: بيصغّر لوحده لغاية ما يدخل جوه الهامش
-    const maxW = W - M * 2;
+    const maxW = W - M * 2 - 24;
     let size = 132;
     g.textAlign = 'right';
     g.fillStyle = WINE;
@@ -287,7 +287,7 @@ export class AdminPoster {
     }
     g.font = `900 ${size}px Cairo, system-ui, sans-serif`;
     const nameY = cy + r + 168;
-    g.fillText(name, W - M, nameY);
+    g.fillText(name, W - M - 4, nameY);
 
     // «أكثر عميل طلب من الموقع»
     g.fillStyle = BROWN;

@@ -14626,3 +14626,12 @@ section.ds-card > .ds-card-h {
 }
 .cd-sheet[data-design='flat'] .cd-site,
 .cd-sheet[data-design='flat'] .cd-foot { display: none !important; }
+
+/* ===== صف تصاميم الكوبون: أربعة سويتشات كلها ظاهرة على الموبايل ===== */
+@media (max-width: 620px) {
+  .cd-picks { flex-wrap: wrap !important; overflow: visible !important; width: 100% !important; gap: 6px !important; }
+  .cd-pick {
+    flex: 1 1 calc(50% - 3px) !important; min-width: 0 !important;
+    justify-content: center; font-size: 12px !important; padding: 7px 6px !important;
+  }
+}
