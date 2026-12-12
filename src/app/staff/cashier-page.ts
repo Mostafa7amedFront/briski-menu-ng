@@ -25,6 +25,9 @@ type Row = {
   payment_method: string;
   status: string;
   delivered_at?: string | null;
+  items?: { name: string; q: number; price: number }[];
+  subtotal?: number | null;
+  delivery_fee?: number | null;
   receipt_url?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -307,19 +310,37 @@ type Courier = { id: string; name: string };
                 <p class="sh-addr">{{ o.address }}</p>
               </div>
 
-              @if (o.lat && o.lng) {
-                <div class="sh-map">
-                  <iframe
-                    #mapFrame
-                    title="موقع العميل"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                  ></iframe>
+              <!-- زرار الخريطة زي شاشة الدليفري: بيبان دايمًا ويفتح العنوان لو مفيش إحداثيات -->
+              <a class="sh-map-open" [href]="maps(o)" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
+                  <circle cx="12" cy="10" r="2.6" />
+                </svg>
+                عرض في الخريطة
+              </a>
+
+              <div class="sh-bill">
+                <b class="sh-bill-h">أصناف الطلب</b>
+                @for (l of o.items ?? []; track $index) {
+                  <div class="sh-bill-row">
+                    <span class="sh-bill-n"><i>{{ num(l.q) }}×</i> {{ l.name }}</span>
+                    <span class="sh-bill-p"><app-money [v]="l.q * l.price" /></span>
+                  </div>
+                }
+                <div class="sh-bill-sep"></div>
+                <div class="sh-bill-row sub">
+                  <span>المجموع</span>
+                  <span><app-money [v]="subtotalOf(o)" /></span>
                 </div>
-                <a class="sh-map-btn wide" [href]="maps(o)" target="_blank" rel="noopener"
-                  >عرض في الخريطة</a
-                >
-              }
+                <div class="sh-bill-row sub">
+                  <span>التوصيل</span>
+                  <span><app-money [v]="deliveryOf(o)" /></span>
+                </div>
+                <div class="sh-bill-row grand">
+                  <span>الإجمالي</span>
+                  <span><app-money [v]="o.total" /></span>
+                </div>
+              </div>
 
               <div class="sh-deliver">
                 <div class="sh-deliver-h">
@@ -529,7 +550,7 @@ export class CashierPage implements OnDestroy {
     const { data } = await supabase
       .from('orders')
       .select(
-        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at,delivered_at,courier_id',
+        'id,order_no,customer_name,phone,address,total,payment_method,status,receipt_url,lat,lng,created_at,delivered_at,courier_id,items,subtotal,delivery_fee',
       )
       .in('status', ['pending_payment', 'new', 'confirmed', 'done'])
       .order('created_at', { ascending: true })
@@ -603,6 +624,18 @@ export class CashierPage implements OnDestroy {
       if (data?.signedUrl) next[r.id] = data.signedUrl;
     }
     this.shots.set(next);
+  }
+
+  /** مجموع الأصناف قبل التوصيل */
+  subtotalOf(o: Row): number {
+    if (o.subtotal != null) return Number(o.subtotal);
+    return (o.items ?? []).reduce((t, l) => t + Number(l.q || 0) * Number(l.price || 0), 0);
+  }
+
+  /** التوصيل = الإجمالي − المجموع */
+  deliveryOf(o: Row): number {
+    if (o.delivery_fee != null) return Number(o.delivery_fee);
+    return Math.max(0, Math.round(Number(o.total || 0) - this.subtotalOf(o)));
   }
 
   shot(o: Row): string {
