@@ -138,6 +138,12 @@ const STATUSES: { id: AdminOrder['status']; t: string }[] = [
           @if (o.status === 'done') {
             <div class="ds-card" style="padding:14px">
               <b style="display:block;margin-bottom:6px">الطلب متسلّم — مقفول</b>
+              <p class="adm-muted" style="margin-bottom:6px">
+                {{ o.courier_id ? 'وصّله: ' + (courierName(o.courier_id) || 'كوري') : 'من غير دليفري' }}
+              </p>
+              @if (o.confirmed_by) {
+                <p class="adm-muted" style="margin-bottom:6px">الكاشير: {{ cashierName(o.confirmed_by) }}</p>
+              }
               <p class="adm-muted">بعد التسليم الطلب للقراءة فقط: مفيش تغيير حالة ولا إعادة إسناد لدليفري تاني.</p>
             </div>
           } @else {
